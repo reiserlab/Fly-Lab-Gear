@@ -13,6 +13,9 @@ A taller variant of the [Integrated Inexpensive Treadmill]({{site.baseurl}}/walk
 
 ![G6 integrated camera and treadmill]({{site.baseurl}}/assets/img/G6-Arena-Integration/G6-Integrated-Treadmill/G6-Integrated-Treadmill.png){:.ifr .pop}
 The taller body raises the fly and sphere so they sit at the center of the surrounding G6 display panels. To keep the taller print dimensionally accurate at the small mounting features, this version is printed with a resin printer rather than FDM; resin also gives a stiffer, smoother body that allows the air supply to support the ball without leaks. It carries the same mounts as the base integrated design and pairs with the [Illumination PCB]({{site.baseurl}}/walking/illumination-pcb) for near-infrared tracking illumination. The air supply can be connected to the treadmill with a 1/8" NPT coupler, such as the 1/4" OD push-to-connect to 1/8" NPT tube fitting listed in the [bill of materials]({{site.baseurl}}/g6).
+
+![G6 integrated camera and treadmill]({{site.baseurl}}/Walking-Setup/Treadmill-Illumination/assets/Treadmill-Illumination-v2-0603_image.jpg){:.ifr .pop}
+This alternative version was designed to provide more clearance around and above the ball. It features a shorter design with increased distance between the camera and the ball. This version is compatible with the [illumination PCB version 2]({{site.baseurl}}/walking/illumination-pcb).
 {:.clear}
 
 ## Production files
@@ -20,6 +23,7 @@ The taller body raises the fly and sphere so they sit at the center of the surro
 Provided as an `.stl` for printing and an `.stp` (STEP) for editing; this version has no FreeCAD source ([file types]({{site.baseurl}}/file-types)). The base and centered variants of the integrated treadmill, with their FreeCAD sources, are documented on the [Inexpensive Treadmill Assembly]({{site.baseurl}}/walking/inexpensive-treadmill) page.
 
 - [`production/G6-Integrated-Inexpensive-Treadmill.stl`]({{site.baseurl}}/Walking-Setup/Inexpensive-Treadmill_Assembly/production/G6-Integrated-Inexpensive-Treadmill.stl) / [`.stp`]({{site.baseurl}}/Walking-Setup/Inexpensive-Treadmill_Assembly/production/G6-Integrated-Inexpensive-Treadmill.stp): the taller, resin-printed integrated body for the G6 arena.
+- [`production/G6-Integrated-Treadmill-v2.stl`]({{site.baseurl}}/Walking-Setup/Inexpensive-Treadmill_Assembly/production/G6-Integrated-Treadmill-v2.stl) / [`.stp`]({{site.baseurl}}/Walking-Setup/Inexpensive-Treadmill_Assembly/production/G6-Integrated-Treadmill-v2.stp): the shorter, resin-printed integrated body for the G6 arena with the [v2 illumination PCB]({{site.baseurl}}/walking/illumination-pcb).
 
 ## Bill of Materials
 

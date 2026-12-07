@@ -9,7 +9,7 @@ nav_order: 4
 
 [![Open GitHub folder]({{site.baseurl}}/assets/img/GitHub-Mark-32px.png) → to GitHub project folder](https://github.com/reiserlab/Fly-Lab-Gear/tree/main/Walking-Setup/Treadmill-Illumination){:.ifr}
 
-A two-channel LED driver board for near-infrared (NIR) illumination of the spherical treadmill in the ["Integrated Inexpensive Treadmill"]({{site.baseurl}}/walking/inexpensive-treadmill#integrated-inexpensive-treadmill). The current version 2 runs from a regulated 5 V supply and drives two 850 nm LEDs in series per channel, with a trimmer per channel for brightness. The circuit contains no ICs and no PWM: brightness is set resistively, which keeps assembly simple and the adjustment stable between sessions. The earlier 12 V version 1 is described [further down](#version-1-12-v-legacy).
+A two-channel LED driver board for near-infrared (NIR) illumination of the spherical treadmill in the ["G6 Integrated Inexpensive Treadmill"]({{site.baseurl}}/g6/treadmill). The current version 2 runs from a regulated 5 V supply and drives two 850 nm LEDs in series per channel, with a trimmer per channel for brightness. The circuit contains no ICs and no PWM: brightness is set resistively, which keeps assembly simple and the adjustment stable between sessions. The earlier 12 V version 1 is described [further down](#version-1-12-v-legacy).
 
 ## Version 2 (5 V)
 
