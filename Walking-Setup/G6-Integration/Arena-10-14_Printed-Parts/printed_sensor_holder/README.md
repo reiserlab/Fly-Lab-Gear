@@ -21,7 +21,7 @@ Hardware, all M3: one M3 × 25 (or longer) as the hub pin, optionally two M3 × 
 ## Use
 
 1. Put the top ring on the arena, then drop the spider onto it with its long bar across P2–P9 and the short arm on the P5/P6 seam.
-2. Press one board upright onto the four pegs of the wand (snap fit). The pegs are spread 0.2 mm outward across the board (`PEG_SPREAD`) so they grip the holes; the first wand, without the spread, was almost but not quite a press fit and needed a screw. If it ever works loose, drive the two M3 screws beside the board (they self-tap into the plate) until their heads rest on the board edges; do not overtighten. The Qwiic connectors end up at the top and bottom of the board. To compare sensors, swap boards on the same seat.
+2. Press one board upright onto the four pegs of the wand (snap fit). The pegs are spread 0.2 mm outward across the board (`PEG_SPREAD`) so they grip the holes; the first wand, without the spread, was almost but not quite a press fit and needed a screw. With the spread, the fit is right on one board and slightly loose on another (the hole sizes vary between boards), which is as tight as it should go; use a screw or a dab of glue on a loose board. If it ever works loose, drive the two M3 screws beside the board (they self-tap into the plate) until their heads rest on the board edges; do not overtighten. The Qwiic connectors end up at the top and bottom of the board. To compare sensors, swap boards on the same seat.
 3. Slide the post up through the hub and push the pin through the hub and one post hole.
 
 **Height.** Post hole 0 is the one nearest the sensors. Sensor center below the top edge of the top panel row:

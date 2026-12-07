@@ -28,7 +28,7 @@ A bridge ("spider") that sits on the top ring, with a hub on the arena axis. A w
 {:.clear}
 
 - Files and assembly: [`printed_sensor_holder/`](https://github.com/reiserlab/Fly-Lab-Gear/tree/main/Walking-Setup/G6-Integration/Arena-10-14_Printed-Parts/printed_sensor_holder)
-- The top ring and both wands are printed and fit. The spider, the carriage and the ring mount have not been printed yet.
+- The top ring and both wands are printed and fit; the sensor board press fit varies a little from board to board. The spider, the carriage and the ring mount have not been printed yet.
 
 ## Qwiic board clips
 
@@ -37,7 +37,7 @@ One-piece clips that grip the edge of the 1.6 mm arena PCB and hold a Qwiic sens
 {:.clear}
 
 - Files: [`printed_qwiic_clip/`](https://github.com/reiserlab/Fly-Lab-Gear/tree/main/Walking-Setup/G6-Integration/Arena-10-14_Printed-Parts/printed_qwiic_clip)
-- The grip on the arena PCB is tested. The current board channel (spring latch) has not been printed yet.
+- Printed and tested: the clips grip the arena PCB and the spring latch holds the board in place.
 
 ## Print plates
 

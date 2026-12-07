@@ -28,7 +28,7 @@ edge, sensor side up, both JST connectors free.
 Print history: (1) slot 1.65 mm, 0.15 mm side clearance, 0.5 mm detent: jaws hold the arena
 PCB very well, but the board could not be pushed in. (2) slot 1.85 mm, 0.25 mm side clearance,
 0.6 mm detent: works, but the board could slide and rattle in the channel. (3) this version,
-with the latch finger and seating wedges: not yet printed.
+with the latch finger and seating wedges: printed, the boards go in and stay put.
 
 ## Over-the-board version (`qwiic_over_clip.step` / `.stl`)
 
@@ -45,4 +45,4 @@ facing down.
   clears small SMD parts. Raise `OVER_CLEAR` for taller parts.
 - Only the jaw on the far side from the sensor flexes; the sensor-side jaw is solid up to the deck.
 
-Same print history as above; this version is not yet printed.
+Same print history as above; this version is printed and fits.
