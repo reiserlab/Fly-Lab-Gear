@@ -60,8 +60,8 @@ CLIP_DEPTH = 2.0
 CLIP_TAPER = 0.6
 
 # ---- spring blades (two per panel; thin walls that bend radially) ----------------
-SPRING_T = 0.9                # radial thickness (level 1; the coupon's second panel uses LEVEL_2)
-LEVEL_2 = dict(spring_t=1.05)  # stiffer blade, same setback: about twice the force
+SPRING_T = 1.05               # radial thickness (level 2 of the test piece; chosen after the test print)
+LEVEL_1 = dict(spring_t=0.9)  # the softer blade on the test piece's first panel
 BLADE_ZONE = 3.0              # radial room for the blade and its travel, receptacle side to wall
 SPRING_ANCHOR_U = 2.0         # root, each side of the panel centre
 SPRING_TIP_U = REC_CENTER + 2.0
@@ -222,14 +222,14 @@ if __name__ == "__main__":
     pn = panels()
     clash = vol(ring.intersect(pn))
     print(f"overlap with the ten panel tops: {clash:.1f} mm3 (the twenty spring pads, drawn at rest)")
-    for name, t in (("level 1", SPRING_T), ("level 2", LEVEL_2["spring_t"])):
+    for name, t in (("level 1 (test piece only)", LEVEL_1["spring_t"]), ("level 2 (ring)", SPRING_T)):
         k = spring_k(t)
         print(f"{name}: blade {t} mm, {k:.2f} N/mm; per pad {k * (PRELOAD - FRONT_CLEAR):.1f} N on an open "
               f"test piece (lip takes up {FRONT_CLEAR} mm), up to {k * PRELOAD:.1f} N on the closed ring; "
               f"strain up to {100 * spring_strain(t) * PRELOAD:.2f} %; travel to the wall "
               f"{BLADE_ZONE - t:.2f} mm")
     export(ring, "printed_top_10-10")
-    coupon = build(SLOT_ANGLES[:2], [None, LEVEL_2]).intersect(
+    coupon = build(SLOT_ANGLES[:2], [LEVEL_1, None]).intersect(
         wedge(-WALL_DEPTH - 1, PLATE_T + 1, -18.0, 54.0))
     for k, a in enumerate(SLOT_ANGLES[:2]):              # level marks: 1 or 2 notches in the inner edge
         for j in range(k + 1):

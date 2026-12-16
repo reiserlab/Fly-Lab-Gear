@@ -1,7 +1,8 @@
 # Printed parts for the G6 10-10 arena
 
 A loose-fit top ring for the closed ten-panel cylinder, and a cross-member that carries the
-light-sensor holder from the [10-14 set](../Arena-10-14_Printed-Parts). Not printed yet.
+light-sensor holder from the [10-14 set](../Arena-10-14_Printed-Parts). The two-panel test piece
+has been printed; the full ring and the cross-member have not.
 
 ![overview](render_overview.png)
 
@@ -29,14 +30,15 @@ and connector pins bent. This ring is loose everywhere and is held by springs in
 
   | Level | Blade | Open test piece | Closed ring (up to) | Peak strain |
   |---|---|---|---|---|
-  | 1 (ring default) | 0.9 mm | 1.1 N | 1.9 N | 0.98 % |
-  | 2 | 1.05 mm | 1.8 N | 3.0 N | 1.14 % |
+  | 1 (test piece only) | 0.9 mm | 1.1 N | 1.9 N | 0.98 % |
+  | 2 (the ring) | 1.05 mm | 1.8 N | 3.0 N | 1.14 % |
 
   An open test piece gives less than the closed ring: nothing holds it radially except its own
   front lip, so it backs off by the lip clearance (0.5 mm) before the springs load. The first test
   piece had a 0.6 mm setback, which left about 0.1 mm of spring travel and almost no force.
 - **Test piece.** Panel 1 (one notch in the inner edge) has level 1 blades, panel 2 (two notches)
-  has level 2.
+  has level 2. Printed and tried on two panels: level 1 was weak, level 2 felt right, so the ring
+  uses level 2.
 - **Why the receptacle housings.** The back of the board is populated to within 0.9 mm of its top
   edge, so there is no free board area for a pad with a lead-in. The housings are the only flat
   surface there. The load is light and pushes the housing onto the board.
@@ -45,7 +47,7 @@ and connector pins bent. This ring is loose everywhere and is held by springs in
   44.93 mm sides, so they meet at the nominal position). The front lip is a backstop only.
 - **On and off.** Straight down and straight up. The pads have 45 deg lead-ins top and bottom.
 
-Not known until printed: the real spread of the panel tops, which level holds well enough, and
+Not known until the full ring is printed: the real spread of the panel tops, and
 whether PLA blades relax over weeks at about 1 % strain (PETG tolerates it better). `PRELOAD` and
 `SPRING_T` in `printed_top_10_10.py` set the force.
 
