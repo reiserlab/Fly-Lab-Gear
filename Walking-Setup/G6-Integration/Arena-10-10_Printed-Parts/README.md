@@ -1,8 +1,8 @@
 # Printed parts for the G6 10-10 arena
 
 A loose-fit top ring for the closed ten-panel cylinder, and a cross-member that carries the
-light-sensor holder from the [10-14 set](../Arena-10-14_Printed-Parts). The two-panel test piece
-has been printed; the full ring and the cross-member have not.
+light-sensor holder from the [10-14 set](../Arena-10-14_Printed-Parts). Printed so far: the two-panel test piece, the first full ring (too tight to push on) and the
+cross-member. The current ring (v2) and the plain variant have not been printed.
 
 ![overview](render_overview.png)
 
@@ -12,7 +12,8 @@ has been printed; the full ring and the cross-member have not.
 | Sensor cross-member | `sensor_bar_10-10.stl` | as exported (upside down, legs up), no supports |
 | Two-panel test piece of the ring | `test_coupon_10-10.stl` | as exported |
 
-Plates for Bambu Studio: `plate_ring_and_bar.3mf`, `plate_test_coupon.3mf`.
+Plates for Bambu Studio: `plate_ring_v2.3mf`, `plate_ring_plain.3mf`, `plate_ring_and_bar.3mf`,
+`plate_test_coupon.3mf`.
 
 ## Top ring
 
@@ -25,20 +26,20 @@ and connector pins bent. This ring is loose everywhere and is held by springs in
   the LEDs, tapered entries. The ribs beside the receptacles are gone and the plate is relieved
   above them, so the ring rests on the board edge only.
 - **Two spring blades per panel.** Each is a thin wall cut free from the plate, with a pad that
-  presses on the back of one receptacle housing, towards the board. The pad is set 1.3 mm into the
-  receptacle's nominal position. Calculated force per pad:
+  presses on the back of one receptacle housing, towards the board. Calculated values (PLA):
 
-  | Level | Blade | Open test piece | Closed ring (up to) | Peak strain |
-  |---|---|---|---|---|
-  | 1 (test piece only) | 0.9 mm | 1.1 N | 1.9 N | 0.98 % |
-  | 2 (the ring) | 1.05 mm | 1.8 N | 3.0 N | 1.14 % |
+  | Ring | Blade | Setback | Per pad (up to) | Push-on | Pull-off |
+  |---|---|---|---|---|---|
+  | v1, printed, could not be pushed on | 1.05 mm | 1.3 mm | 3.0 N | about 110 N | about 18 N |
+  | v2, current | 0.8 mm | 0.9 mm | 0.9 N | about 11 N | about 5 N |
 
-  An open test piece gives less than the closed ring: nothing holds it radially except its own
-  front lip, so it backs off by the lip clearance (0.5 mm) before the springs load. The first test
-  piece had a 0.6 mm setback, which left about 0.1 mm of spring travel and almost no force.
-- **Test piece.** Panel 1 (one notch in the inner edge) has level 1 blades, panel 2 (two notches)
-  has level 2. Printed and tried on two panels: level 1 was weak, level 2 felt right, so the ring
-  uses level 2.
+  v1 failed because all twenty pads had to be forced open at once over 45 deg ramps; the push-on
+  force was never added up. v2 has softer blades, 25 deg ramps, and one pad per panel hanging
+  2.5 mm lower so the pads open in two groups of ten.
+- **Plain variant.** `printed_top_10-10_plain` is the same ring with no blades at all: a loose cap
+  that touches the panels only on the board edges. The cross-member fits either ring.
+- **Test piece.** Two panels of the v1 design (0.9 mm and 1.05 mm blades, 1.3 mm setback). It
+  showed the spring force per pad but, being open and small, not the push-on force of a full ring.
 - **Why the receptacle housings.** The back of the board is populated to within 0.9 mm of its top
   edge, so there is no free board area for a pad with a lead-in. The housings are the only flat
   surface there. The load is light and pushes the housing onto the board.
@@ -47,9 +48,9 @@ and connector pins bent. This ring is loose everywhere and is held by springs in
   44.93 mm sides, so they meet at the nominal position). The front lip is a backstop only.
 - **On and off.** Straight down and straight up. The pads have 45 deg lead-ins top and bottom.
 
-Not known until the full ring is printed: the real spread of the panel tops, and
-whether PLA blades relax over weeks at about 1 % strain (PETG tolerates it better). `PRELOAD` and
-`SPRING_T` in `printed_top_10_10.py` set the force.
+Not known until v2 is printed: whether the rigid lip and corner keepers alone drop freely over
+the real panel tops (the plain ring, or v1 with its blades cut off, tests this), and whether
+0.9 N per pad is enough to feel held.
 
 ## Sensor cross-member
 

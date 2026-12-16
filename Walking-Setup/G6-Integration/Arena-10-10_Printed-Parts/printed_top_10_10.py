@@ -60,15 +60,21 @@ CLIP_DEPTH = 2.0
 CLIP_TAPER = 0.6
 
 # ---- spring blades (two per panel; thin walls that bend radially) ----------------
-SPRING_T = 1.05               # radial thickness (level 2 of the test piece; chosen after the test print)
-LEVEL_1 = dict(spring_t=0.9)  # the softer blade on the test piece's first panel
+SPRING_T = 0.8                # radial thickness
+LEVEL_1 = dict(spring_t=0.9, preload=1.3, lead_deg=45.0, stagger=0.0)   # test piece, soft panel
+LEVEL_2 = dict(spring_t=1.05, preload=1.3, lead_deg=45.0, stagger=0.0)  # test piece, stiff panel;
+                              # the first full ring used this and needed far too much push (v1)
+LEAD_DEG = 25.0               # pad lead-in, from vertical (45 on the first ring)
+STAGGER = 2.5                 # one pad per panel hangs this much lower, so the twenty pads
+                              # open in two groups of ten instead of all at once
+MU = 0.3                      # friction, for the push-on estimate
 BLADE_ZONE = 3.0              # radial room for the blade and its travel, receptacle side to wall
 SPRING_ANCHOR_U = 2.0         # root, each side of the panel centre
 SPRING_TIP_U = REC_CENTER + 2.0
 BLADE_DEPTH = 5.5             # blade reaches this far below the panel top edge
 PAD_W = 4.0                   # contact pad, centred on the receptacle
 PAD_TOP = -0.2
-PRELOAD = 1.3                 # pad stands this far into the receptacle's nominal position.
+PRELOAD = 0.9                 # pad stands this far into the receptacle's nominal position.
                               # On an open test piece the front lip takes up FRONT_CLEAR of it.
 SPRING_GAP = 0.2              # blade to the receptacle back, at rest
 SLIT_IN, SLIT_TIP = 0.8, 0.8
@@ -124,7 +130,7 @@ def wedge(z0, z1, a0=-180.0 / N_SLOTS, a1=180.0 / N_SLOTS):
     return cq.Workplane("XY").polyline(pts).close().extrude(z1 - z0).translate((0, 0, z0))
 
 
-def slot_body(spring_t=SPRING_T, preload=PRELOAD):
+def slot_body(spring_t=SPRING_T, preload=PRELOAD, lead_deg=LEAD_DEG, stagger=STAGGER, springs=True):
     big = 40
     b1, pad_face = B0 + spring_t, A_REC - preload
     s = box(-big, big, A_IN, A_OUT, 0, PLATE_T)                               # plate
@@ -148,6 +154,8 @@ def slot_body(spring_t=SPRING_T, preload=PRELOAD):
         s = s.cut(box(lo, hi, A_BACK - 0.1, B0 - SLIT_IN + 0.01, -0.01, REC_RELIEF))   # off the receptacles
         lo, hi = sorted((sgn * GUIDE_GAP, sgn * (GUIDE_GAP + GUIDE_W)))
         s = s.union(box(lo, hi, A_OUT - 0.01, A_OUT + GUIDE_H, -WALL_DEPTH + WALL_CHAMFER, PLATE_T))
+    if not springs:                       # plain loose cap: no blades, nothing touches the panels
+        return s.intersect(wedge(-WALL_DEPTH - 1, PLATE_T + 1))
     # spring blades: one wall behind both receptacles, rooted at the panel centre
     z0, z1 = -1, PLATE_T + 1
     blade = box(-SPRING_TIP_U, SPRING_TIP_U, B0, b1, -BLADE_DEPTH, 0.01)
@@ -155,6 +163,7 @@ def slot_body(spring_t=SPRING_T, preload=PRELOAD):
                                 (B0 - 0.01, -BLADE_DEPTH + 0.5)], -big, big))
     s = s.union(blade)
     step = B0 - pad_face
+    lead = step / math.tan(math.radians(lead_deg))        # height of the lead-in ramp
     for sgn in (-1, 1):
         lo, hi = sorted((sgn * SPRING_ANCHOR_U, sgn * (SPRING_TIP_U + SLIT_TIP)))
         s = s.cut(box(lo, hi, B0 - SLIT_IN, B0, z0, z1))
@@ -162,8 +171,11 @@ def slot_body(spring_t=SPRING_T, preload=PRELOAD):
         lo, hi = sorted((sgn * SPRING_TIP_U, sgn * (SPRING_TIP_U + SLIT_TIP)))
         s = s.cut(box(lo, hi, B0 - SLIT_IN, A_WALL, -BLADE_DEPTH - 1, z1))
         lo, hi = sorted((sgn * (REC_CENTER - PAD_W / 2), sgn * (REC_CENTER + PAD_W / 2)))
+        zb = -BLADE_DEPTH - (stagger if sgn > 0 else 0.0)
+        if zb < -BLADE_DEPTH:                              # tab that carries the lower pad
+            s = s.union(box(lo, hi, B0, b1, zb, -BLADE_DEPTH + 0.01))
         s = s.union(prism_xz([(B0 + 0.01, PAD_TOP), (pad_face, PAD_TOP - step),
-                              (pad_face, -BLADE_DEPTH + step), (B0 + 0.01, -BLADE_DEPTH)], lo, hi))
+                              (pad_face, zb + lead), (B0 + 0.01, zb)], lo, hi))
     return s.intersect(wedge(-WALL_DEPTH - 1, PLATE_T + 1))
 
 
@@ -182,9 +194,9 @@ def place(solid, angle):
     return solid.rotate((0, 0, 0), (0, 0, 1), angle)
 
 
-def build(angles=SLOT_ANGLES, levels=None):
+def build(angles=SLOT_ANGLES, levels=None, **kw):
     """levels: optional list of slot_body keyword dicts, one per angle (for the test piece)."""
-    seg = slot_body()
+    seg = slot_body(**kw)
     ring = None
     for i, a in enumerate(angles):
         part = place(slot_body(**levels[i]) if levels and levels[i] else seg, a)
@@ -222,14 +234,21 @@ if __name__ == "__main__":
     pn = panels()
     clash = vol(ring.intersect(pn))
     print(f"overlap with the ten panel tops: {clash:.1f} mm3 (the twenty spring pads, drawn at rest)")
-    for name, t in (("level 1 (test piece only)", LEVEL_1["spring_t"]), ("level 2 (ring)", SPRING_T)):
-        k = spring_k(t)
-        print(f"{name}: blade {t} mm, {k:.2f} N/mm; per pad {k * (PRELOAD - FRONT_CLEAR):.1f} N on an open "
-              f"test piece (lip takes up {FRONT_CLEAR} mm), up to {k * PRELOAD:.1f} N on the closed ring; "
-              f"strain up to {100 * spring_strain(t) * PRELOAD:.2f} %; travel to the wall "
-              f"{BLADE_ZONE - t:.2f} mm")
+    cam = lambda deg: math.tan(math.radians(deg) + math.atan(MU))
+    for name, t, pre, deg, groups in (("first ring (v1, too tight)", LEVEL_2["spring_t"], LEVEL_2["preload"], 45.0, 1),
+                                      ("this ring", SPRING_T, PRELOAD, LEAD_DEG, 2 if STAGGER else 1)):
+        f = spring_k(t) * pre
+        n = 2 * N_SLOTS
+        push = n / groups * f * cam(deg) + (n - n / groups) * f * MU
+        print(f"{name}: blade {t} mm, setback {pre} mm, up to {f:.1f} N per pad, strain up to "
+              f"{100 * spring_strain(t) * pre:.2f} %; push-on about {push:.0f} N "
+              f"(lead-in {deg:.0f} deg, {groups} group(s)); pull-off about {n * f * MU:.0f} N")
     export(ring, "printed_top_10-10")
-    coupon = build(SLOT_ANGLES[:2], [LEVEL_1, None]).intersect(
+    plain = build(springs=False)
+    print(f"plain ring (no springs): solids {len(plain.solids().vals())}  {vol(plain) / 1000:.1f} cm3; "
+          f"overlap with panels {vol(plain.intersect(pn)):.4f} mm3")
+    export(plain, "printed_top_10-10_plain")
+    coupon = build(SLOT_ANGLES[:2], [LEVEL_1, LEVEL_2]).intersect(
         wedge(-WALL_DEPTH - 1, PLATE_T + 1, -18.0, 54.0))
     for k, a in enumerate(SLOT_ANGLES[:2]):              # level marks: 1 or 2 notches in the inner edge
         for j in range(k + 1):
