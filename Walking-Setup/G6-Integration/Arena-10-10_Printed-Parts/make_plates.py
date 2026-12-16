@@ -2,9 +2,8 @@
 """Arrange the 10-10 parts on 256 x 256 mm plates (plain 3MF, opens in Bambu Studio).
 
   plate_ring_and_bar.3mf   the top ring and the sensor cross-member
-  plate_ring_v2.3mf        the top ring alone (softer springs; the cross-member is unchanged)
-  plate_ring_plain.3mf     the same ring with no springs at all
-  plate_test_coupon.3mf    a two-panel piece of the ring, to try the spring fit first
+  plate_ring_v3.3mf        the top ring alone (the cross-member is unchanged)
+  plate_test_coupon.3mf    a two-panel piece of the ring (one seam, four fingers)
 
 Run after printed_top_10_10.py and sensor_bar_10_10.py:  python3 make_plates.py  (needs trimesh)
 """
@@ -15,8 +14,7 @@ import trimesh
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 PLATES = {"plate_ring_and_bar": ["printed_top_10-10", "sensor_bar_10-10"],
-          "plate_ring_v2": ["printed_top_10-10"],
-          "plate_ring_plain": ["printed_top_10-10_plain"],
+          "plate_ring_v3": ["printed_top_10-10"],
           "plate_test_coupon": ["test_coupon_10-10"]}
 GAP, BED = 8.0, 256.0
 TYPES = ('<?xml version="1.0" encoding="UTF-8"?>\n'

@@ -1,56 +1,57 @@
 # Printed parts for the G6 10-10 arena
 
-A loose-fit top ring for the closed ten-panel cylinder, and a cross-member that carries the
-light-sensor holder from the [10-14 set](../Arena-10-14_Printed-Parts). Printed so far: the two-panel test piece, the first full ring (too tight to push on) and the
-cross-member. The current ring (v2) and the plain variant have not been printed.
+A loose top ring for the closed ten-panel cylinder, and a cross-member that carries the
+light-sensor holder from the [10-14 set](../Arena-10-14_Printed-Parts). Printed so far: the
+two-panel test piece of ring v1, the full ring v1 (could not be pushed on) and the cross-member.
+The current ring (v3) has not been printed.
 
 ![overview](render_overview.png)
 
 | Part | File | Print |
 |---|---|---|
-| Top ring | `printed_top_10-10.stl` | as exported (plate on the bed), no supports |
+| Top ring | `printed_top_10-10.stl` | as exported (plate on the bed, fingers up), no supports |
 | Sensor cross-member | `sensor_bar_10-10.stl` | as exported (upside down, legs up), no supports |
 | Two-panel test piece of the ring | `test_coupon_10-10.stl` | as exported |
 
-Plates for Bambu Studio: `plate_ring_v2.3mf`, `plate_ring_plain.3mf`, `plate_ring_and_bar.3mf`,
-`plate_test_coupon.3mf`.
+Plates for Bambu Studio: `plate_ring_v3.3mf`, `plate_ring_and_bar.3mf`, `plate_test_coupon.3mf`.
 
 ## Top ring
 
-The 10-14 ring was a close fit on every face. It was hard to put on, panels had to be levered,
-and connector pins bent. This ring is loose everywhere and is held by springs instead.
+The panel tops of an assembled arena are never exactly in line. A ring that must fit all ten
+at once therefore has to be loose and has to steer the panels as it goes on.
+
+| Ring | Idea | Result |
+|---|---|---|
+| 10-14 | close fit on every face | hard to put on; connector pins bent |
+| v1 | loose lip in front, 20 spring blades on the receptacle backs | printed; about 110 N to push on, never seated |
+| v2 | softer blades, staggered | not printed; dropped |
+| v3, current | loose cap, two guide fingers at every seam, nothing at the back | not printed |
 
 ![sections](section.png)
 
-- **Rigid parts are loose.** Front lip 0.5 mm clear of the board, corner keepers 0.8 mm clear of
-  the LEDs, tapered entries. The ribs beside the receptacles are gone and the plate is relieved
-  above them, so the ring rests on the board edge only.
-- **Two spring blades per panel.** Each is a thin wall cut free from the plate, with a pad that
-  presses on the back of one receptacle housing, towards the board. Calculated values (PLA):
+![corner fingers](render_corner_fingers.png)
 
-  | Ring | Blade | Setback | Per pad (up to) | Push-on | Pull-off |
-  |---|---|---|---|---|---|
-  | v1, printed, could not be pushed on | 1.05 mm | 1.3 mm | 3.0 N | about 110 N | about 18 N |
-  | v2, current | 0.8 mm | 0.9 mm | 0.9 N | about 11 N | about 5 N |
+- **Corner fingers.** At each seam two thin fingers, one per panel, hang 14 mm down in front of
+  the panel corners. A 0.5 mm slit separates them, so each flexes on its own (0.8 mm thick,
+  3.8 mm wide, calculated 3.1 N/mm at the land, PLA).
+- **Entry.** The lower 5 mm of each finger slants 2.5 mm inward. A panel top that leans up to
+  3 mm inward is caught and steered outward as the ring comes down.
+- **Land.** Above the slant the finger stands 0.5 mm clear of the LED tops. A panel in its
+  nominal place is not touched. A panel leaning 1 mm inward pushes its fingers back 0.5 mm,
+  about 1.5 N each.
+- **Where a leaning panel is touched.** On the tops of the outer two LED columns, rows 3 and 4.
+  The bare board margin beside the seam is 0.6 mm wide, too narrow for a separate contact strip
+  next to the slit.
+- **Back.** Nothing touches the receptacles or the board back. The outside wall stands 3.2 mm
+  behind the receptacles; it stiffens the ring and takes the cross-member's snap legs. A panel
+  leaning outward is not corrected, only cleared (up to 3.2 mm).
+- **Seat.** The plate rests on the board top edges and is relieved 0.4 mm above the receptacles.
+- **Covered LEDs.** 4.5 mm x 14 mm at each top corner of each panel: two columns, six rows.
+- **Hold.** Weight and the fingers only; there is no latch. Hold the ring down when releasing
+  the cross-member's snap legs.
 
-  v1 failed because all twenty pads had to be forced open at once over 45 deg ramps; the push-on
-  force was never added up. v2 has softer blades, 25 deg ramps, and one pad per panel hanging
-  2.5 mm lower so the pads open in two groups of ten.
-- **Plain variant.** `printed_top_10-10_plain` is the same ring with no blades at all: a loose cap
-  that touches the panels only on the board edges. The cross-member fits either ring.
-- **Test piece.** Two panels of the v1 design (0.9 mm and 1.05 mm blades, 1.3 mm setback). It
-  showed the spring force per pad but, being open and small, not the push-on force of a full ring.
-- **Why the receptacle housings.** The back of the board is populated to within 0.9 mm of its top
-  edge, so there is no free board area for a pad with a lead-in. The housings are the only flat
-  surface there. The load is light and pushes the housing onto the board.
-- **What sets the shape.** The springs push each panel top inward until neighbouring boards meet
-  at their front corners (the boards are 45 mm wide and the front faces form a ten-sided ring of
-  44.93 mm sides, so they meet at the nominal position). The front lip is a backstop only.
-- **On and off.** Straight down and straight up. The pads have 45 deg lead-ins top and bottom.
-
-Not known until v2 is printed: whether the rigid lip and corner keepers alone drop freely over
-the real panel tops (the plain ring, or v1 with its blades cut off, tests this), and whether
-0.9 N per pad is enough to feel held.
+Not known until printed: whether 0.5 mm land clearance and 3 mm of entry are enough for the real
+panel tops, and whether the ring stays put without a latch.
 
 ## Sensor cross-member
 
@@ -73,7 +74,9 @@ A two-rail bar across a diameter, panel centre to panel centre. The existing pan
 
 ## Checks run in the scripts
 
-- Ring against the ten panel tops: the only overlap is the twenty spring pads at rest (both levels).
+- Ring against the ten panel tops in their nominal place: 0 mm3. One panel moved 0.4 mm inward:
+  0 mm3; 1.0 mm inward: only its two fingers overlap.
+- Twenty separate finger cross-sections in the exported STL at three heights.
 - Cross-member against ring and panels: 0 mm3. Lifted 0.5 mm, both bumps catch the wall.
   Shifted 0.6 mm sideways, the legs hit the guide ribs.
 - Carriage and both wands at the axis, 15 mm and 55 mm stops: 0 mm3 against bar, ring and panels.
