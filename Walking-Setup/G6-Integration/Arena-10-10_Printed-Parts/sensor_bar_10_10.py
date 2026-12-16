@@ -5,8 +5,10 @@ A two-rail bar that spans the printed 10-10 top ring across a diameter (panel ce
 panel centre). The existing panel carriage ("turret") from the 10-14 set sits on the rails
 and carries the existing sensor wand or fiber wand, so nothing else needs reprinting.
 
-  - Index grooves put the wand on the arena axis or 15 / 25 / 35 / 45 / 55 mm from the
-    LED face of the panel at either end.
+  - Hard centre stop: the slot runs from the arena axis to one end only, so the wand post
+    stops against the round slot end exactly on the axis. A notch on each side marks it.
+  - Index grooves at the axis and 15 / 25 / 35 / 45 / 55 mm from the LED face of the panel
+    at the slotted end. Turn the bar end for end to reach the opposite panel.
   - A snap leg at each end clicks under the ring's outside wall and holds the bar down
     (no weight needed). The legs sit between the ring's guide ribs, which centre the bar
     on the panel. Lift a leg's tab outward to release.
@@ -45,6 +47,7 @@ Z_BOTTOM = h14.Z_BOTTOM
 SLOT_END_WALL = 4.0
 INDEX_D = (15, 25, 35, 45, 55)        # stops, post axis to the LED face (plus the arena axis)
 INDEX_DEPTH = h14.INDEX_DEPTH
+CENTER_STOP_R = h14.POST_D / 2 + 0.1   # round slot end on the arena axis: the hard centre stop
 
 LEG_W = 7.0
 LEG_T = 1.0
@@ -74,9 +77,17 @@ def bar():
     s = cbox(-x_end, x_end, -BAR_W / 2, BAR_W / 2, top.PLATE_T, Z_TOP)          # over the ring
     s = s.union(cbox(-X_IN, X_IN, -BAR_W / 2, BAR_W / 2, Z_BOTTOM, top.PLATE_T))
     xs = X_IN - SLOT_END_WALL
-    s = s.cut(cbox(-xs, xs, -SLOT_W / 2, SLOT_W / 2, Z_BOTTOM - 1, Z_TOP + 1))
-    for x in [0.0] + [sg * (top.A_LED - d) for d in INDEX_D for sg in (-1, 1)]:
+    # the slot runs from the arena axis to one end only: the wand post stops against the
+    # round slot end exactly on the axis (a hard stop), and the other half of the bar is solid
+    s = s.cut(cbox(0, xs, -SLOT_W / 2, SLOT_W / 2, Z_BOTTOM - 1, Z_TOP + 1))
+    s = s.cut(cq.Workplane("XY").circle(CENTER_STOP_R).extrude(Z_TOP - Z_BOTTOM + 2)
+              .translate((0, 0, Z_BOTTOM - 1)))
+    for x in [0.0] + [top.A_LED - d for d in INDEX_D]:
         s = s.cut(h14.index_key(INDEX_DEPTH).translate((x, 0, Z_TOP)))
+    for sy in (-1, 1):                                   # centre mark on both side faces
+        s = s.cut(cq.Workplane("XY").polyline([(-1.5, sy * (BAR_W / 2 + 0.01)), (1.5, sy * (BAR_W / 2 + 0.01)),
+                                               (0, sy * (BAR_W / 2 - 1.5))]).close()
+                  .extrude(Z_TOP - top.PLATE_T + 1).translate((0, 0, top.PLATE_T)))
     for sg in (-1, 1):
         leg = cbox(X_OUT, x_end, -LEG_W / 2, LEG_W / 2, Z_LEG, top.PLATE_T + 0.01)
         barb = (cq.Workplane("XZ").polyline([(X_OUT + 0.01, Z_BARB), (X_OUT - BARB, Z_BARB - BARB),
@@ -111,6 +122,9 @@ if __name__ == "__main__":
     print(f"snap leg: {LEG_K:.1f} N/mm, {LEG_K * ENGAGE:.1f} N to clear the wall, "
           f"strain {100 * LEG_STRAIN:.2f} %")
     car, wd, fw = h14.carriage(), h14.wand(), h14.fiber_wand()
+    post = cq.Workplane("XY").circle(h14.POST_D / 2).extrude(40).translate((0, 0, -20))
+    print(f"centre stop: post on the axis vs bar {vol(post.intersect(b)):.4f} mm3; pushed 0.3 mm past "
+          f"the axis {vol(post.translate((-0.3, 0, 0)).intersect(b)):.3f} mm3 (must collide)")
     for x in [0.0] + [top.A_LED - d for d in (INDEX_D[0], INDEX_D[-1])]:
         cp = car.translate((x, 0, Z_TOP))
         ws = h14.wand_in_arena(wd, 0, 0.0, x=x)

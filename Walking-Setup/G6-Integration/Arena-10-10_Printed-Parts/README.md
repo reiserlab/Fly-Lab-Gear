@@ -46,7 +46,11 @@ A two-rail bar across a diameter, panel centre to panel centre. The existing pan
 
 ![snap leg](render_snap_leg.png)
 
-- **Stops:** the arena axis, and 15 / 25 / 35 / 45 / 55 mm from the LED face at either end.
+- **Hard centre stop:** the slot runs from the arena axis to one end only. The wand post stops
+  against the round slot end exactly on the axis, and the carriage also clicks into a groove there.
+  A notch on each side of the bar marks the centre.
+- **Other stops:** 15 / 25 / 35 / 45 / 55 mm from the LED face of the panel at the slotted end.
+  Turn the bar end for end to reach the opposite panel.
 - **Hold-down:** a snap leg at each end clicks under the ring's outside wall (45 deg bump, 0.6 mm
   under the wall; calculated 2.2 N to deflect each leg). Pull a leg's lower end outward to release.
 - **Centring:** the legs sit between guide ribs on the ring. The ring has ribs at every panel, so
@@ -60,6 +64,7 @@ A two-rail bar across a diameter, panel centre to panel centre. The existing pan
 - Cross-member against ring and panels: 0 mm3. Lifted 0.5 mm, both bumps catch the wall.
   Shifted 0.6 mm sideways, the legs hit the guide ribs.
 - Carriage and both wands at the axis, 15 mm and 55 mm stops: 0 mm3 against bar, ring and panels.
+- Centre stop: the post clears the bar on the axis and collides when pushed 0.3 mm past it.
 
 ## Rebuild
 
