@@ -37,7 +37,7 @@ for ax, y, title in ((axes[0], top.REC_CENTER, "through a receptacle and its spr
     ax.axhline(0, color="#888", lw=0.5, ls=":")
 kw = dict(fontsize=8.5, arrowprops=dict(arrowstyle="-", lw=0.6), zorder=9)
 a = axes[0]
-a.annotate("spring pad on the back of the\nreceptacle housing (drawn at rest,\n0.6 mm into it = the preload)", (top.PAD_FACE + 0.2, -2.4), (73.6, -12.6), **kw)
+a.annotate(f"spring pad on the back of the\nreceptacle housing (drawn at rest,\n{top.PRELOAD} mm into it = the setback)", (top.A_REC - top.PRELOAD + 0.2, -2.8), (73.6, -12.6), **kw)
 a.annotate("front lip, 0.5 mm clear", (top.A_LIP - 0.5, -0.3), (64.3, 5.5), **kw)
 a.annotate("board (LEDs on the left)", (top.A_FRONT + 0.8, -9), (64.3, -13.5), **kw)
 a.annotate("receptacle", (top.A_BACK + 1.1, -7.5), (64.3, -11.5), **kw)

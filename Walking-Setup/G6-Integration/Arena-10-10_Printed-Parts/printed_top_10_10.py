@@ -9,7 +9,7 @@ What changed from the 10-14 ring, which was too tight (panels had to be levered,
     and the front lip stands 0.5 mm clear of the board, the corner keepers 0.8 mm clear
     of the LEDs, all with tapered entries.
   - Two spring blades per panel, cut into the plate, each press squarely on the back of one
-    receptacle housing (about 0.75 N, towards the board). They push the panel top inward
+    receptacle housing (towards the board; the script prints the forces). They push the panel top inward
     until the boards meet at their front corners, which is the regular ten-sided shape.
     The back of the board has no free area for a pad (parts start 0.9 mm below the edge),
     so the housings are the only flat surface there. The pads have a 45 deg lead-in, so
@@ -60,15 +60,18 @@ CLIP_DEPTH = 2.0
 CLIP_TAPER = 0.6
 
 # ---- spring blades (two per panel; thin walls that bend radially) ----------------
-SPRING_T = 0.9                # radial thickness
+SPRING_T = 0.9                # radial thickness (level 1; the coupon's second panel uses LEVEL_2)
+LEVEL_2 = dict(spring_t=1.05)  # stiffer blade, same setback: about twice the force
+BLADE_ZONE = 3.0              # radial room for the blade and its travel, receptacle side to wall
 SPRING_ANCHOR_U = 2.0         # root, each side of the panel centre
 SPRING_TIP_U = REC_CENTER + 2.0
-BLADE_DEPTH = 4.5             # blade reaches this far below the panel top edge
+BLADE_DEPTH = 5.5             # blade reaches this far below the panel top edge
 PAD_W = 4.0                   # contact pad, centred on the receptacle
 PAD_TOP = -0.2
-PRELOAD = 0.6                 # pad stands this far into the receptacle's nominal position
+PRELOAD = 1.3                 # pad stands this far into the receptacle's nominal position.
+                              # On an open test piece the front lip takes up FRONT_CLEAR of it.
 SPRING_GAP = 0.2              # blade to the receptacle back, at rest
-SLIT_IN, SLIT_OUT, SLIT_TIP = 0.8, 1.2, 0.8
+SLIT_IN, SLIT_TIP = 0.8, 0.8
 
 # ---- guide ribs for the cross-member's snap legs --------------------------------
 GUIDE_GAP = 3.9               # rib inner faces at +/- this (leg half width 3.5)
@@ -80,20 +83,26 @@ A_FRONT = A_BACK - BOARD_T
 A_LED = A_FRONT - LED_H
 A_REC = A_BACK + REC_H
 B0 = A_REC + SPRING_GAP      # spring blade, radial extent
-B1 = B0 + SPRING_T
-A_WALL = B1 + SLIT_OUT          # the wall is the blade's outer stop
+A_WALL = B0 + BLADE_ZONE       # the wall is the blade's outer stop
 A_OUT = A_WALL + WALL_T
 A_LIP = A_FRONT - FRONT_CLEAR
 A_CLIP = A_LED - LED_CLEAR
 A_IN = A_CLIP - LIP_T
 REC_END = REC_CENTER + REC_W / 2
 TAN = math.tan(math.pi / N_SLOTS)
-PAD_FACE = A_REC - PRELOAD
 
 E_MOD = 2400.0                # MPa, PLA (PETG is about 2000)
 _L = REC_CENTER - SPRING_ANCHOR_U
-SPRING_K = 3 * E_MOD * (PLATE_T + BLADE_DEPTH) * SPRING_T ** 3 / 12 / _L ** 3    # N/mm, per blade
-SPRING_STRAIN = 1.5 * SPRING_T / _L ** 2                                          # per mm
+
+
+def spring_k(spring_t=SPRING_T):
+    """N/mm per blade."""
+    return 3 * E_MOD * (PLATE_T + BLADE_DEPTH) * spring_t ** 3 / 12 / _L ** 3
+
+
+def spring_strain(spring_t=SPRING_T):
+    """Peak strain per mm of deflection."""
+    return 1.5 * spring_t / _L ** 2
 
 
 def box(u0, u1, r0, r1, z0, z1):
@@ -115,8 +124,9 @@ def wedge(z0, z1, a0=-180.0 / N_SLOTS, a1=180.0 / N_SLOTS):
     return cq.Workplane("XY").polyline(pts).close().extrude(z1 - z0).translate((0, 0, z0))
 
 
-def slot_body():
+def slot_body(spring_t=SPRING_T, preload=PRELOAD):
     big = 40
+    b1, pad_face = B0 + spring_t, A_REC - preload
     s = box(-big, big, A_IN, A_OUT, 0, PLATE_T)                               # plate
     wall = box(-big, big, A_WALL, A_OUT, -WALL_DEPTH, 0)                      # back wall
     c = WALL_CHAMFER
@@ -140,20 +150,20 @@ def slot_body():
         s = s.union(box(lo, hi, A_OUT - 0.01, A_OUT + GUIDE_H, -WALL_DEPTH + WALL_CHAMFER, PLATE_T))
     # spring blades: one wall behind both receptacles, rooted at the panel centre
     z0, z1 = -1, PLATE_T + 1
-    blade = box(-SPRING_TIP_U, SPRING_TIP_U, B0, B1, -BLADE_DEPTH, 0.01)
+    blade = box(-SPRING_TIP_U, SPRING_TIP_U, B0, b1, -BLADE_DEPTH, 0.01)
     blade = blade.cut(prism_xz([(B0 - 0.01, -BLADE_DEPTH - 0.01), (B0 + 0.5, -BLADE_DEPTH - 0.01),
                                 (B0 - 0.01, -BLADE_DEPTH + 0.5)], -big, big))
     s = s.union(blade)
-    step = B0 - PAD_FACE
+    step = B0 - pad_face
     for sgn in (-1, 1):
         lo, hi = sorted((sgn * SPRING_ANCHOR_U, sgn * (SPRING_TIP_U + SLIT_TIP)))
         s = s.cut(box(lo, hi, B0 - SLIT_IN, B0, z0, z1))
-        s = s.cut(box(lo, hi, B1, B1 + SLIT_OUT, z0, z1))
+        s = s.cut(box(lo, hi, b1, A_WALL, z0, z1))
         lo, hi = sorted((sgn * SPRING_TIP_U, sgn * (SPRING_TIP_U + SLIT_TIP)))
-        s = s.cut(box(lo, hi, B0 - SLIT_IN, B1 + SLIT_OUT, -BLADE_DEPTH - 1, z1))
+        s = s.cut(box(lo, hi, B0 - SLIT_IN, A_WALL, -BLADE_DEPTH - 1, z1))
         lo, hi = sorted((sgn * (REC_CENTER - PAD_W / 2), sgn * (REC_CENTER + PAD_W / 2)))
-        s = s.union(prism_xz([(B0 + 0.01, PAD_TOP), (PAD_FACE, PAD_TOP - step),
-                              (PAD_FACE, -BLADE_DEPTH + step), (B0 + 0.01, -BLADE_DEPTH)], lo, hi))
+        s = s.union(prism_xz([(B0 + 0.01, PAD_TOP), (pad_face, PAD_TOP - step),
+                              (pad_face, -BLADE_DEPTH + step), (B0 + 0.01, -BLADE_DEPTH)], lo, hi))
     return s.intersect(wedge(-WALL_DEPTH - 1, PLATE_T + 1))
 
 
@@ -172,11 +182,12 @@ def place(solid, angle):
     return solid.rotate((0, 0, 0), (0, 0, 1), angle)
 
 
-def build(angles=SLOT_ANGLES):
+def build(angles=SLOT_ANGLES, levels=None):
+    """levels: optional list of slot_body keyword dicts, one per angle (for the test piece)."""
     seg = slot_body()
     ring = None
-    for a in angles:
-        part = place(seg, a)
+    for i, a in enumerate(angles):
+        part = place(slot_body(**levels[i]) if levels and levels[i] else seg, a)
         ring = part if ring is None else ring.union(part)
     return ring.clean()
 
@@ -210,19 +221,20 @@ if __name__ == "__main__":
           f"{bb.xlen:.1f} x {bb.ylen:.1f} x {bb.zlen:.1f} mm")
     pn = panels()
     clash = vol(ring.intersect(pn))
-    step = B0 - PAD_FACE
-    pad_only = PAD_W * PRELOAD * (-PAD_TOP - step + BLADE_DEPTH - step - 2 * (step - PRELOAD)) \
-        + PAD_W * PRELOAD ** 2                               # flat part + the two 45 deg ends
-    print(f"overlap with the ten panel tops: {clash:.3f} mm3 "
-          f"(expected {2 * N_SLOTS * pad_only:.3f}: only the twenty spring pads, drawn at rest)")
-    print(f"spring blade: {SPRING_K:.2f} N/mm, {SPRING_K * PRELOAD:.2f} N per pad at the nominal "
-          f"{PRELOAD} mm ({2 * SPRING_K * PRELOAD:.1f} N per panel), strain "
-          f"{100 * SPRING_STRAIN * PRELOAD:.2f} %; at {PRELOAD + 0.5:.1f} mm: "
-          f"{SPRING_K * (PRELOAD + 0.5):.2f} N, {100 * SPRING_STRAIN * (PRELOAD + 0.5):.2f} % "
-          f"(wall stops the blade at {SLIT_OUT} mm)")
+    print(f"overlap with the ten panel tops: {clash:.1f} mm3 (the twenty spring pads, drawn at rest)")
+    for name, t in (("level 1", SPRING_T), ("level 2", LEVEL_2["spring_t"])):
+        k = spring_k(t)
+        print(f"{name}: blade {t} mm, {k:.2f} N/mm; per pad {k * (PRELOAD - FRONT_CLEAR):.1f} N on an open "
+              f"test piece (lip takes up {FRONT_CLEAR} mm), up to {k * PRELOAD:.1f} N on the closed ring; "
+              f"strain up to {100 * spring_strain(t) * PRELOAD:.2f} %; travel to the wall "
+              f"{BLADE_ZONE - t:.2f} mm")
     export(ring, "printed_top_10-10")
-    coupon = build(SLOT_ANGLES[:2]).intersect(
-        wedge(-WALL_DEPTH - 1, PLATE_T + 1, -18.0, 54.0)).clean()
+    coupon = build(SLOT_ANGLES[:2], [None, LEVEL_2]).intersect(
+        wedge(-WALL_DEPTH - 1, PLATE_T + 1, -18.0, 54.0))
+    for k, a in enumerate(SLOT_ANGLES[:2]):              # level marks: 1 or 2 notches in the inner edge
+        for j in range(k + 1):
+            coupon = coupon.cut(place(box(-9 + 3 * j, -7.5 + 3 * j, A_IN - 1, A_IN + 1.0, -1, PLATE_T + 1), a))
+    coupon = coupon.clean()
     bb = coupon.val().BoundingBox()
     print(f"coupon (two panels, one seam): solids {len(coupon.solids().vals())}  "
           f"{vol(coupon) / 1000:.1f} cm3  {bb.xlen:.1f} x {bb.ylen:.1f} x {bb.zlen:.1f} mm")
