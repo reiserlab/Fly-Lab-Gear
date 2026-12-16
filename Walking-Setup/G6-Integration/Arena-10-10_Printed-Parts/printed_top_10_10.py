@@ -7,8 +7,10 @@ ring used spring blades on the receptacle backs; v1 needed about 110 N to push o
 seated. The panel tops are never perfectly aligned, so anything that must fit all ten panels
 at once has to be loose and has to steer them. Version 3 therefore has:
 
-  - No springs and nothing at the back. The outside wall stands 3.2 mm behind the
-    receptacles and only stiffens the ring and takes the cross-member's snap legs.
+  - No springs. The outside wall stands 3.2 mm behind the receptacles, stiffens the ring
+    and takes the cross-member's snap legs. Behind each receptacle a rigid ramp on the
+    wall narrows that 3.2 mm to 0.5 mm over the last 5 mm of travel, so a panel top that
+    leans outward is steered inward. The ramps touch the receptacle housing backs only.
   - Two thin fingers at every seam, one per panel, hanging 14 mm down in front of the
     panel corners, with a 0.5 mm slit between the two so each flexes on its own. The lower
     5 mm of each finger slants 2.5 mm inward, so a panel top that leans inward is steered
@@ -68,6 +70,12 @@ Z_RELIEF = -4.0               # end of the root relief
 Z_LAND0, Z_LAND1 = -5.5, -9.0
 Z_TIP = -14.0
 FUNNEL = 2.5                  # the tip stands this much further inward than the land
+
+# ---- back ramps (one behind each receptacle, on the outside wall) -----------------
+RAMP_W = 3.0
+RAMP_U = 19.9                 # centre, along the panel (receptacles span 8.8 .. 22.0)
+RAMP_CLEAR = 0.5              # ramp to the receptacle back when seated
+RAMP_Z = -2.0                 # the ramp ends here; above it the face is straight
 
 # ---- guide ribs for the cross-member's snap legs --------------------------------
 GUIDE_GAP = 3.9
@@ -138,6 +146,10 @@ def slot_body():
         lo, hi = sorted((sgn * GUIDE_GAP, sgn * (GUIDE_GAP + GUIDE_W)))
         s = s.union(box(lo, hi, A_OUT - 0.01, A_OUT + GUIDE_H, -WALL_DEPTH + WALL_CHAMFER, PLATE_T))
         s = s.union(finger(sgn))
+        lo, hi = sorted((sgn * (RAMP_U - RAMP_W / 2), sgn * (RAMP_U + RAMP_W / 2)))
+        s = s.union(prism_xz([(A_WALL + 0.01, -WALL_DEPTH + WALL_CHAMFER), (A_REC + RAMP_CLEAR, RAMP_Z),
+                              (A_REC + RAMP_CLEAR, REC_RELIEF + 0.01), (A_WALL + 0.01, REC_RELIEF + 0.01)],
+                             lo, hi))
     return s.intersect(wedge(-WALL_DEPTH - 10, PLATE_T + 1))
 
 
@@ -200,6 +212,13 @@ if __name__ == "__main__":
         print(f"   panel leaning {lean} mm inward: overlap {v:.2f} mm3 "
               f"(finger pushed back {max(0.0, lean - LAND_CLEAR):.1f} mm, "
               f"about {FINGER_K * max(0.0, lean - LAND_CLEAR):.1f} N each)")
+    for lean in (0.4, 1.0):
+        v = vol(slot_body().intersect(panel_top().translate((lean, 0, 0))))
+        print(f"   panel leaning {lean} mm outward: overlap {v:.2f} mm3 (rigid ramps; must be > 0 only past "
+              f"{RAMP_CLEAR} mm)")
+    print(f"back ramps: catch a panel top leaning up to {REC_CLEAR:.1f} mm outward, "
+          f"{math.degrees(math.atan((REC_CLEAR - RAMP_CLEAR) / (WALL_DEPTH - WALL_CHAMFER + RAMP_Z))):.0f} deg "
+          f"from vertical; seated play of a panel top {LAND_CLEAR + RAMP_CLEAR:.1f} mm")
     print(f"finger: {FINGER_NET_W:.1f} mm wide, {FINGER_K:.1f} N/mm at the land; catches a panel top leaning up to "
           f"{FUNNEL + LAND_CLEAR:.1f} mm inward; covers {FINGER_W} x {-Z_TIP:.0f} mm at each panel corner")
     export(ring, "printed_top_10-10")

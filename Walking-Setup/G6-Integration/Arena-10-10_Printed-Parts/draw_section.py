@@ -26,7 +26,7 @@ def section(wp, y):
 U_F = top.SEAM_U - 2.6
 fig, axes = plt.subplots(1, 2, figsize=(13, 7.4), dpi=160)
 ring, panel, bar = top.build([0.0]), top.panel_top(), b.bar()
-for ax, y, title in ((axes[0], U_F, "through a corner finger (2.6 mm from the seam)"),
+for ax, y, title in ((axes[0], U_F, "through a corner finger and a back ramp (2.6 mm from the seam)"),
                      (axes[1], 0.0, "through the middle of the panel (snap leg of the cross-member)")):
     for wp, fc, ec, z in ((panel, "#2f6b3a", "k", 1), (ring, "#f0a030", "k", 2), (bar, "#7fc79a", "k", 3)):
         if wp is bar and y != 0.0:
@@ -44,7 +44,7 @@ a.annotate(f"land: {top.LAND_CLEAR} mm clear of the LEDs", (f1 - 0.4, -7.2), (62
 a.annotate(f"slanted tip: catches a panel\nleaning up to {top.FUNNEL + top.LAND_CLEAR:.0f} mm inward",
            (f1 - 1.6, -12), (62.3, -16.3), **kw)
 a.annotate("board (LEDs on the left)", (top.A_FRONT + 0.8, -11), (72.5, -15.5), **kw)
-a.annotate("outside wall: stiffener only,\nnothing touches the back", (top.A_WALL + 1, -3), (72.5, -11.5), **kw)
+a.annotate(f"back ramp: {top.REC_CLEAR} mm clear at the\nentry, {top.RAMP_CLEAR} mm when seated", (top.A_REC + 1.6, -4.5), (72.5, -11.5), **kw)
 a.annotate("plate rests on the board edge", (top.A_FRONT + 0.8, 0.1), (71.0, 6.5), **kw)
 a.set_ylabel("height above the panel top edge (mm)")
 a2 = axes[1]

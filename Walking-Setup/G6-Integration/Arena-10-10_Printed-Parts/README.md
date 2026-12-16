@@ -25,7 +25,7 @@ at once therefore has to be loose and has to steer the panels as it goes on.
 | 10-14 | close fit on every face | hard to put on; connector pins bent |
 | v1 | loose lip in front, 20 spring blades on the receptacle backs | printed; about 110 N to push on, never seated |
 | v2 | softer blades, staggered | not printed; dropped |
-| v3, current | loose cap, two guide fingers at every seam, nothing at the back | not printed |
+| v3, current | loose cap, two guide fingers at every seam in front, rigid ramps behind | not printed |
 
 ![sections](section.png)
 
@@ -42,16 +42,18 @@ at once therefore has to be loose and has to steer the panels as it goes on.
 - **Where a leaning panel is touched.** On the tops of the outer two LED columns, rows 3 and 4.
   The bare board margin beside the seam is 0.6 mm wide, too narrow for a separate contact strip
   next to the slit.
-- **Back.** Nothing touches the receptacles or the board back. The outside wall stands 3.2 mm
-  behind the receptacles; it stiffens the ring and takes the cross-member's snap legs. A panel
-  leaning outward is not corrected, only cleared (up to 3.2 mm).
+- **Back ramps.** The outside wall stands 3.2 mm behind the receptacles. Behind each receptacle
+  (two per panel, near the corners) a 3 mm wide ramp on the wall narrows that to 0.5 mm over the
+  last 5 mm of travel, 27 deg from vertical. A panel top leaning up to 3.2 mm outward is caught
+  and steered inward. The ramps are rigid and touch the receptacle housing backs only.
+- **Seated play.** 0.5 mm in front plus 0.5 mm behind: a panel top can sit anywhere in 1 mm.
 - **Seat.** The plate rests on the board top edges and is relieved 0.4 mm above the receptacles.
 - **Covered LEDs.** 4.5 mm x 14 mm at each top corner of each panel: two columns, six rows.
 - **Hold.** Weight and the fingers only; there is no latch. Hold the ring down when releasing
   the cross-member's snap legs.
 
-Not known until printed: whether 0.5 mm land clearance and 3 mm of entry are enough for the real
-panel tops, and whether the ring stays put without a latch.
+Not known until printed: whether 0.5 mm clearance each side and 3 mm of entry are enough for the
+real panel tops, how much force the rigid back ramps need when several panels lean outward, and whether the ring stays put without a latch.
 
 ## Sensor cross-member
 
@@ -75,7 +77,8 @@ A two-rail bar across a diameter, panel centre to panel centre. The existing pan
 ## Checks run in the scripts
 
 - Ring against the ten panel tops in their nominal place: 0 mm3. One panel moved 0.4 mm inward:
-  0 mm3; 1.0 mm inward: only its two fingers overlap.
+  0 mm3; 1.0 mm inward: only its two fingers overlap. 0.4 mm outward: 0 mm3; 1.0 mm outward:
+  only the two back ramps overlap.
 - Twenty separate finger cross-sections in the exported STL at three heights.
 - Cross-member against ring and panels: 0 mm3. Lifted 0.5 mm, both bumps catch the wall.
   Shifted 0.6 mm sideways, the legs hit the guide ribs.
