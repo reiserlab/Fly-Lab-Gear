@@ -20,6 +20,7 @@ A minimal ring that drops onto the top edge of the top panel row, with a pocket 
 {:.clear}
 
 - [`printed_top/printed_top_10-14.stl`]({{site.baseurl}}/Walking-Setup/G6-Integration/Arena-10-14_Printed-Parts/printed_top/printed_top_10-14.stl) / [`.step`]({{site.baseurl}}/Walking-Setup/G6-Integration/Arena-10-14_Printed-Parts/printed_top/printed_top_10-14.step), [details](https://github.com/reiserlab/Fly-Lab-Gear/tree/main/Walking-Setup/G6-Integration/Arena-10-14_Printed-Parts/printed_top)
+- [`printed_top_v3/printed_top_10-14_v3.stl`]({{site.baseurl}}/Walking-Setup/G6-Integration/Arena-10-14_Printed-Parts/printed_top_v3/printed_top_10-14_v3.stl) and [`printed_top_10-14_v3_flanged.stl`]({{site.baseurl}}/Walking-Setup/G6-Integration/Arena-10-14_Printed-Parts/printed_top_v3/printed_top_10-14_v3_flanged.stl): looser, guided ring (not printed yet), with or without flanges for support posts, [details](https://github.com/reiserlab/Fly-Lab-Gear/tree/main/Walking-Setup/G6-Integration/Arena-10-14_Printed-Parts/printed_top_v3)
 
 ## Light-sensor holder
 
