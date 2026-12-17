@@ -2,7 +2,9 @@
 """Arrange the 10-14 v3 rings on 256 x 256 mm plates (plain 3MF, opens in Bambu Studio).
 
   plate_ring_10-14_v3.3mf           the ring
-  plate_ring_10-14_v3_flanged.3mf   the ring with the two post flanges, turned 45 deg to fit the bed
+  plate_ring_10-14_v3_flanged.3mf   the ring with the two post flanges, turned 45 deg to fit the bed,
+                                    with four tie posts lying inside it
+  plate_tie_posts_x4.3mf            the four tie posts alone
   plate_test_coupon_10-14_v3.3mf    a two-panel piece (P2 and P3, one seam)
   plate_spider_ring_mount_v3.3mf    the sensor spider and the ring mount cut for this ring
 
@@ -19,6 +21,10 @@ PLATES = {"plate_ring_10-14_v3": ["printed_top_10-14_v3"],
           "plate_test_coupon_10-14_v3": ["test_coupon_10-14_v3"],
           "plate_spider_ring_mount_v3": ["../printed_sensor_holder/sensor_spider_10-14_v3",
                                          "../printed_sensor_holder/ring_mount_10-14_v3"]}
+PLATES["plate_tie_posts_x4"] = ["tie_post_10-14"] * 4
+# parts laid inside the first part of a plate: (name, x, y of its centre, turn in degrees), in that
+# part's own STL frame (the ring STL is the arena seen from below: arena y is -y here)
+INSIDE = {"plate_ring_10-14_v3_flanged": [("tie_post_10-14", 0.0, yy, 90.0) for yy in (24.0, 0.0, -24.0, -48.0)]}
 STACK_Y = {"plate_spider_ring_mount_v3"}             # parts one behind the other
 TURN = {"printed_top_10-14_v3_flanged": 45.0}        # degrees about z
 GAP, BED = 8.0, 256.0
@@ -38,13 +44,31 @@ for plate, parts in PLATES.items():
         m = trimesh.load(os.path.join(HERE, name + ".stl"))
         m.merge_vertices()
         assert m.is_watertight, name
+        extra = []
+        for iname, ix, iy, irot in INSIDE.get(plate, []) if name == parts[0] else []:
+            e = trimesh.load(os.path.join(HERE, iname + ".stl"))
+            e.merge_vertices()
+            assert e.is_watertight, iname
+            e.apply_transform(trimesh.transformations.rotation_matrix(irot * 0.017453292519943295, [0, 0, 1]))
+            e.apply_translation([ix - e.bounds[:, 0].mean(), iy - e.bounds[:, 1].mean(), -e.bounds[0][2]])
+            lo, hi = e.bounds[0][:2] - 2.0, e.bounds[1][:2] + 2.0           # nothing of the ring within 2 mm
+            v = m.vertices[:, :2]
+            assert not ((v > lo) & (v < hi)).all(axis=1).any(), (iname, iy)
+            extra.append((iname, e))
         if name in TURN:
+            for _, e in extra:
+                e.apply_transform(trimesh.transformations.rotation_matrix(TURN[name] * 0.017453292519943295, [0, 0, 1]))
             m.apply_transform(trimesh.transformations.rotation_matrix(TURN[name] * 0.017453292519943295, [0, 0, 1]))
+        for _, e in extra:
+            e.apply_translation(-m.bounds[0])
         m.apply_translation(-m.bounds[0])
         k = 1 if plate in STACK_Y else 0
         m.apply_translation([0, x, 0] if k else [x, 0, 0])
+        for _, e in extra:
+            e.apply_translation([0, x, 0] if k else [x, 0, 0])
         x += m.extents[k] + GAP
         meshes.append((os.path.basename(name), m))
+        meshes.extend(extra)
     w, d = x - GAP, max(m.extents[1] for _, m in meshes)
     if plate in STACK_Y:
         w, d = max(m.extents[0] for _, m in meshes), x - GAP

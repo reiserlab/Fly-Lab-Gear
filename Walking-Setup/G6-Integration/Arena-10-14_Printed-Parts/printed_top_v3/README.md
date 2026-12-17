@@ -14,7 +14,7 @@ against their neighbours. The end caps below were added for that and have not be
 | Two-panel test piece (P2, P3) | `test_coupon_10-14_v3.stl` | as exported |
 
 Plates for Bambu Studio: `plate_ring_10-14_v3.3mf`, `plate_ring_10-14_v3_flanged.3mf` (already
-turned; 230 x 230 mm), `plate_test_coupon_10-14_v3.3mf`.
+turned; 230 x 230 mm; four tie posts inside the ring), `plate_tie_posts_x4.3mf`, `plate_test_coupon_10-14_v3.3mf`.
 
 ## Ring
 
@@ -55,6 +55,34 @@ The grey posts in the renderings are stand-ins (12.7 mm diameter); their length 
 arena board. Post length = that height minus 1.6 mm (plus the 0.6 mm seat). The renderings use an
 approximate height.
 
+## Tie posts (flange to arena board)
+
+![tie post](tie_post.png)
+
+`tie_post_10-14.stl`: a flat, 3.6 mm thick part that snaps into a flange hole and the arena
+board hole below it. No screws or inserts. Four are needed. Not printed.
+
+- **Bottom:** a split pin snaps through the board's 6.5 mm hole; two legs stand on the board.
+  The pin reaches 5.2 mm below the board, so the board must stand at least that far off the table.
+- **Top:** a split pin goes through the flange hole and its barbs hook over the flange's top
+  face. Pinch the two prongs together to release.
+- **Middle:** a zigzag spring (calculated 0.36 N/mm, PETG) inside a frame. A T-head stops
+  against the frame after 4 mm, so the post cannot be stretched further.
+- **It is a tie, not a prop.** The ring still rests on the panels. The post is 1.5 mm shorter
+  than the estimated distance, so each post pulls the ring down with about 0.5 N.
+- **Height.** The panel top edge is taken as 98.75 mm above the board's top face (8.5 mm socket,
+  two 45 mm rows, seating). This is an estimate, not a measurement. The post latches for
+  97.25 to 101.25 mm. Outside that, change `PANEL_TOP_H` in `tie_post_10_14.py`.
+- **Fitting:** snap the four posts into the board first, then lower the ring over them and the
+  panels. The post can face either way in the round holes.
+- **Printing:** flat, as exported. In-plane gaps are 0.6 mm or more. `plate_ring_10-14_v3_flanged.3mf`
+  has four posts lying inside the ring; `plate_tie_posts_x4.3mf` has the posts alone.
+
+Checks (`tie_post_10_14.py`): the pin clears both holes (corner radius 3.08 mm against 3.25 and
+3.30); each prong moves in 1.0 mm to pass, strain 0.7 %; standing at the holes the post clears
+ring, panels and board in both orientations; with the ring lifted 0.5 mm the barbs catch; the
+T-head is free at rest and collides past 4 mm.
+
 ## Sensor holder for this ring
 
 ![holder](render_with_holder.png)
@@ -89,6 +117,8 @@ The carriage and the wands are unchanged. Not printed.
 
     python3 printed_top_10_14_v3.py
     python3 ../printed_sensor_holder/build_for_ring_v3.py
+    python3 tie_post_10_14.py
     python3 make_plates.py
+    python3 draw_tie_post.py
 
-Needs `cadquery`, `trimesh`.
+Needs `cadquery`, `trimesh`, `matplotlib`.
