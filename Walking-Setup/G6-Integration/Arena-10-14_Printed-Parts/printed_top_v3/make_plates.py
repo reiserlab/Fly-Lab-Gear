@@ -3,7 +3,7 @@
 
   plate_ring_10-14_v3.3mf           the ring
   plate_ring_10-14_v3_flanged.3mf   the ring with the two post flanges, turned 45 deg to fit the bed,
-                                    with four tie posts lying inside it
+                                    with six tie posts (four needed, two spare) lying inside it
   plate_tie_posts_x4.3mf            the four tie posts alone
   plate_test_coupon_10-14_v3.3mf    a two-panel piece (P2 and P3, one seam)
   plate_spider_ring_mount_v3.3mf    the sensor spider and the ring mount cut for this ring
@@ -24,7 +24,7 @@ PLATES = {"plate_ring_10-14_v3": ["printed_top_10-14_v3"],
 PLATES["plate_tie_posts_x4"] = ["tie_post_10-14"] * 4
 # parts laid inside the first part of a plate: (name, x, y of its centre, turn in degrees), in that
 # part's own STL frame (the ring STL is the arena seen from below: arena y is -y here)
-INSIDE = {"plate_ring_10-14_v3_flanged": [("tie_post_10-14", 0.0, yy, 90.0) for yy in (24.0, 0.0, -24.0, -48.0)]}
+INSIDE = {"plate_ring_10-14_v3_flanged": [("tie_post_10-14", 0.0, yy, 90.0) for yy in (53.0, 31.0, 9.0, -13.0, -35.0, -57.0)]}
 STACK_Y = {"plate_spider_ring_mount_v3"}             # parts one behind the other
 TURN = {"printed_top_10-14_v3_flanged": 45.0}        # degrees about z
 GAP, BED = 8.0, 256.0

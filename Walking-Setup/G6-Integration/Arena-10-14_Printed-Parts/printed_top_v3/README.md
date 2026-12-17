@@ -14,7 +14,7 @@ against their neighbours. The end caps below were added for that and have not be
 | Two-panel test piece (P2, P3) | `test_coupon_10-14_v3.stl` | as exported |
 
 Plates for Bambu Studio: `plate_ring_10-14_v3.3mf`, `plate_ring_10-14_v3_flanged.3mf` (already
-turned; 230 x 230 mm; four tie posts inside the ring), `plate_tie_posts_x4.3mf`, `plate_test_coupon_10-14_v3.3mf`.
+turned; 230 x 230 mm; six tie posts inside the ring, two spare), `plate_tie_posts_x4.3mf`, `plate_test_coupon_10-14_v3.3mf`.
 
 ## Ring
 
@@ -76,7 +76,7 @@ board hole below it. No screws or inserts. Four are needed. Not printed.
 - **Fitting:** snap the four posts into the board first, then lower the ring over them and the
   panels. The post can face either way in the round holes.
 - **Printing:** flat, as exported. In-plane gaps are 0.6 mm or more. `plate_ring_10-14_v3_flanged.3mf`
-  has four posts lying inside the ring; `plate_tie_posts_x4.3mf` has the posts alone.
+  has six posts (two spare) lying inside the ring; `plate_tie_posts_x4.3mf` has the posts alone.
 
 Checks (`tie_post_10_14.py`): the pin clears both holes (corner radius 3.08 mm against 3.25 and
 3.30); each prong moves in 1.0 mm to pass, strain 0.7 %; standing at the holes the post clears
