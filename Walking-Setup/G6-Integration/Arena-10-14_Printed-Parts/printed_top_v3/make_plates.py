@@ -4,8 +4,9 @@
   plate_ring_10-14_v3.3mf           the ring
   plate_ring_10-14_v3_flanged.3mf   the ring with the two post flanges, turned 45 deg to fit the bed
   plate_test_coupon_10-14_v3.3mf    a two-panel piece (P2 and P3, one seam)
+  plate_spider_ring_mount_v3.3mf    the sensor spider and the ring mount cut for this ring
 
-Run after printed_top_10_14_v3.py:  python3 make_plates.py  (needs trimesh)
+Run after printed_top_10_14_v3.py and ../printed_sensor_holder/build_for_ring_v3.py:  python3 make_plates.py  (needs trimesh)
 """
 import os
 import zipfile
@@ -15,7 +16,10 @@ import trimesh
 HERE = os.path.dirname(os.path.abspath(__file__))
 PLATES = {"plate_ring_10-14_v3": ["printed_top_10-14_v3"],
           "plate_ring_10-14_v3_flanged": ["printed_top_10-14_v3_flanged"],
-          "plate_test_coupon_10-14_v3": ["test_coupon_10-14_v3"]}
+          "plate_test_coupon_10-14_v3": ["test_coupon_10-14_v3"],
+          "plate_spider_ring_mount_v3": ["../printed_sensor_holder/sensor_spider_10-14_v3",
+                                         "../printed_sensor_holder/ring_mount_10-14_v3"]}
+STACK_Y = {"plate_spider_ring_mount_v3"}             # parts one behind the other
 TURN = {"printed_top_10-14_v3_flanged": 45.0}        # degrees about z
 GAP, BED = 8.0, 256.0
 TYPES = ('<?xml version="1.0" encoding="UTF-8"?>\n'
@@ -37,11 +41,13 @@ for plate, parts in PLATES.items():
         if name in TURN:
             m.apply_transform(trimesh.transformations.rotation_matrix(TURN[name] * 0.017453292519943295, [0, 0, 1]))
         m.apply_translation(-m.bounds[0])
-        m.apply_translation([x, 0, 0])
-        x += m.extents[0] + GAP
-        meshes.append((name, m))
-    w = x - GAP
-    d = max(m.extents[1] for _, m in meshes)
+        k = 1 if plate in STACK_Y else 0
+        m.apply_translation([0, x, 0] if k else [x, 0, 0])
+        x += m.extents[k] + GAP
+        meshes.append((os.path.basename(name), m))
+    w, d = x - GAP, max(m.extents[1] for _, m in meshes)
+    if plate in STACK_Y:
+        w, d = max(m.extents[0] for _, m in meshes), x - GAP
     assert w <= BED - 10 and d <= BED - 10, (plate, w, d)
     objs, items = [], []
     for i, (name, m) in enumerate(meshes, start=1):

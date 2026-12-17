@@ -39,8 +39,14 @@ import os
 import cadquery as cq
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+# Which top ring the spider and the ring mount are cut for: "v1" (../printed_top, close fit) or
+# "v3" (../printed_top_v3, loose guided ring, with or without post flanges). Set the environment
+# variable G6_TOP_RING=v3, or run build_for_ring_v3.py. Carriage and wands are the same for both.
+RING = os.environ.get("G6_TOP_RING", "v1")
+V3 = RING == "v3"
 _spec = importlib.util.spec_from_file_location(
-    "top", os.path.join(HERE, "..", "printed_top", "printed_top_10-14.py"))
+    "top", os.path.join(HERE, "..", "printed_top_v3", "printed_top_10_14_v3.py") if V3 else
+    os.path.join(HERE, "..", "printed_top", "printed_top_10-14.py"))
 top = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(top)
 
@@ -123,7 +129,9 @@ def spider():
     s = s.union(cq.Workplane("XY").circle(HUB_D / 2).extrude(Z_TOP + HUB_H - Z_BOTTOM)
                 .translate((0, 0, Z_BOTTOM)))
     for sgn in (-1, 1):                             # notches over the ring
-        lo, hi = sorted((sgn * x_in, sgn * x_out))
+        # v3: no lug outside the ring at P2 / P9, so the bar also lies flat on a post flange;
+        # the two inside shoulders locate the bar along its length
+        lo, hi = sorted((sgn * x_in, sgn * (x_out + LUG_T + 1 if V3 else x_out)))
         s = s.cut(cbox(lo, hi, -BAR_W, BAR_W, Z_BOTTOM - 1, top.PLATE_T))
         lo, hi = sorted((sgn * SLOT_X0, sgn * (x_in - SLOT_END_WALL)))   # slot for the carriage
         s = s.cut(cbox(lo, hi, -SLOT_W / 2, SLOT_W / 2, Z_BOTTOM - 1, Z_TOP + 1))
@@ -173,7 +181,7 @@ def carriage_in_arena(d, side=1):
 RM_D = 25.0                   # post axis to the LED face
 RM_W = 24.0                   # width along the ring
 RM_LEG_T = 2.5                # leg down the outside of the ring
-RM_BARB = 1.0                 # hook under the ring's outer wall
+RM_BARB = 1.8 if V3 else 1.0  # hook under the ring's outer wall (v3: past its 0.8 mm chamfer)
 RM_BARB_H = 1.5
 RM_LIP = 1.0                  # lip inside the ring (stops it sliding outward)
 RM_LIP_CLEAR = 0.4

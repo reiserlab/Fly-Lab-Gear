@@ -80,3 +80,10 @@ The two wands swap by pulling the hub pin; the spider stays on the arena. The fi
 - **Bare boards.** The plate is flat; the lab's boards have flat backs.
 - **Row pitch 45.0 mm** (measured as closer to 45.0 than 45.4). This sets the hole spacing (a quarter of it) and which holes are row centers.
 - **Clear height.** The arena is two rows high with about 100 mm from the panel top edge down to the bottom of the arena board. The wand reaches 93 mm below the top edge at hole 5 and sticks 80 mm above it at hole 0.
+
+## Versions for the version 3 top ring
+
+`sensor_spider_10-14_v3` and `ring_mount_10-14_v3` are the same parts cut for the looser ring in
+[`../printed_top_v3`](../printed_top_v3) (plain or with post flanges). Build them with
+`python3 build_for_ring_v3.py`. The carriage and the wands are shared. Details and checks are in
+that ring's README. Not printed.

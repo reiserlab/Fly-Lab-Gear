@@ -81,6 +81,7 @@ HOLE_Y = 25.4
 HOLE_D = 6.6                  # clearance for 1/4-20 or M6 (the board holes are 6.5)
 FLANGE_T = 4.0                # thickness; top is flush with the plate
 FLANGE_EDGE = 7.0             # material around a hole
+FLANGE_WAIST = 22.0           # half-width of the flange where it meets the ring
 SEAT_D = 13.2                 # shallow seat for a 12.7 mm (1/2 in) post under each hole
 SEAT_DEPTH = 0.6
 GUSSET_T = 2.4                # ribs under the flange, wall to flange edge
@@ -175,6 +176,10 @@ def flange():
     half = HOLE_Y + FLANGE_EDGE
     f = box(-half, half, A_WALL, HOLE_X + FLANGE_EDGE, z0, PLATE_T)
     f = f.edges("|Z").edges(">X").fillet(FLANGE_EDGE - 0.5)
+    for sgn in (-1, 1):            # cut back towards the ring, so the sensor ring mount fits the next panel
+        f = f.cut(cq.Workplane("XY").polyline([(A_WALL - 1, sgn * FLANGE_WAIST), (HOLE_X - FLANGE_EDGE, sgn * (half + 1)),
+                                               (A_WALL - 1, sgn * (half + 1))]).close()
+                  .extrude(FLANGE_T + 2).translate((0, 0, z0 - 1)))
     for u in (-(HOLE_Y - HOLE_D / 2 - GUSSET_T - 4.0), 0.0, HOLE_Y - HOLE_D / 2 - GUSSET_T - 4.0):
         f = f.union(prism_xz([(A_OUT - 0.01, -WALL_DEPTH + WALL_CHAMFER), (A_OUT - 0.01, z0 + 0.01),
                               (HOLE_X + FLANGE_EDGE - 1.0, z0 + 0.01), (HOLE_X + FLANGE_EDGE - 1.0, z0 - 1.0)],

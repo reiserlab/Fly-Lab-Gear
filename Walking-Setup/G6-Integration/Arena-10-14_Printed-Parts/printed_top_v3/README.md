@@ -41,16 +41,27 @@ The grey posts in the renderings are stand-ins (12.7 mm diameter); their length 
   with a 0.6 mm deep, 13.2 mm seat under each hole for a 12.7 mm (1/2 in) post. Three ribs run
   from the ring wall under each flange, between the holes.
 - A 12.7 mm post stands 13.1 mm outside the ring wall.
-- 268 x 179 x 16.4 mm, 36.0 cm3.
+- 268 x 179 x 16.4 mm, 35.1 cm3.
 
 **To be measured before printing the flanged ring:** the height of the panel top edges above the
 arena board. Post length = that height minus 1.6 mm (plus the 0.6 mm seat). The renderings use an
 approximate height.
 
-## Not compatible with the printed 10-14 sensor holder
+## Sensor holder for this ring
 
-The spider and the ring mount in `../printed_sensor_holder` were cut to fit the first ring. This
-ring is 2.9 mm wider on the outside and 0.5 mm wider on the inside, so those parts do not fit it.
+![holder](render_with_holder.png)
+
+The first spider and ring mount were cut for the first ring and do not fit this one (2.9 mm wider
+outside, 0.5 mm wider inside). Versions cut for this ring are in `../printed_sensor_holder`:
+`sensor_spider_10-14_v3.stl` and `ring_mount_10-14_v3.stl` (plate: `plate_spider_ring_mount_v3.3mf`).
+The carriage and the wands are unchanged. Not printed.
+
+- **Spider:** no lugs outside the ring at P2 and P9, so the bar lies flat on a post flange. It is
+  located by its two shoulders inside the ring at P2 and P9, and by the notch at the P5 / P6 seam.
+  Fits the plain and the flanged ring.
+- **Ring mount:** hook lengthened to 1.8 mm to reach past the 0.8 mm chamfer under the ring wall.
+  On the flanged ring it fits every panel except P2 and P9 (the flanges; use the carriage there).
+  The flanges are cut back towards the ring so the mount fits P1, P3, P8 and P10.
 
 ## Checks run in the script
 
@@ -59,10 +70,15 @@ ring is 2.9 mm wider on the outside and 0.5 mm wider on the inside, so those par
   or its ramps (outward) overlap.
 - A 6.5 mm pin through each of the four board holes: 0 mm3 against the flanges.
 - STL meshes watertight; the flanged plate stays 13 mm inside a 256 mm bed.
+- `../printed_sensor_holder/build_for_ring_v3.py`: spider against both rings and the panels 0 mm3,
+  collides when shifted 0.5 mm in any direction; carriage and both wands at the nearest and
+  farthest stop 0 mm3; ring mount 0 mm3 on the plain ring, and on the flanged ring on every panel
+  except P2 and P9; lifted 0.5 mm its hook catches the wall.
 
 ## Rebuild
 
     python3 printed_top_10_14_v3.py
+    python3 ../printed_sensor_holder/build_for_ring_v3.py
     python3 make_plates.py
 
 Needs `cadquery`, `trimesh`.
