@@ -1,8 +1,9 @@
 # Printed top for the 10-14 arena, version 3
 
 The loose, guided ring from the [10-10 arena](../../Arena-10-10_Printed-Parts) (printed in PETG,
-holds well) on the 10-14 arena, and a variant with two flanges for support posts. Neither
-10-14 part has been printed.
+holds well) on the 10-14 arena, and a variant with two flanges for support posts. The flanged
+ring was printed without end caps and works well, but nothing held the two end columns (P1, P10)
+against their neighbours. The end caps below were added for that and have not been printed.
 
 ![overview](render_overview.png)
 
@@ -25,8 +26,15 @@ Same cross-section as the 10-10 ring ([section drawing](../../Arena-10-10_Printe
 - **Back:** the outside wall stands 3.2 mm behind the receptacles. A rigid ramp behind each
   receptacle narrows that to 0.5 mm over the last 5 mm of travel and catches a panel top leaning
   up to 3.2 mm outward. The ramps touch the receptacle housing backs only.
+- **End caps:** past the free edge of P1 and of P10 the ring continues 4.1 mm and carries a
+  wall that comes down beside the board's side edge, joined to the outside wall. Its inner face
+  is tapered, 25 deg from vertical: 2.5 mm clear of the nominal board edge at the bottom, 0.5 mm
+  when seated (`CAP_CLEAR`). An end panel that has drifted away from its neighbour is pushed
+  back as the ring goes on. The caps are rigid and touch the board edge only.
+
+  ![end cap](render_end_cap.png)
 - **Seated play** of a panel top: 1 mm. **Covered LEDs:** 4.5 x 14 mm at each top corner.
-- No latch. The ring is 215 x 179 x 16.4 mm, 21.8 cm3.
+- No latch. The ring is 215 x 181 x 16.4 mm, 22.5 cm3.
 
 ## Flanged variant
 
@@ -41,7 +49,7 @@ The grey posts in the renderings are stand-ins (12.7 mm diameter); their length 
   with a 0.6 mm deep, 13.2 mm seat under each hole for a 12.7 mm (1/2 in) post. Three ribs run
   from the ring wall under each flange, between the holes.
 - A 12.7 mm post stands 13.1 mm outside the ring wall.
-- 268 x 179 x 16.4 mm, 35.1 cm3.
+- 268 x 181 x 16.4 mm, 35.8 cm3.
 
 **To be measured before printing the flanged ring:** the height of the panel top edges above the
 arena board. Post length = that height minus 1.6 mm (plus the 0.6 mm seat). The renderings use an
@@ -68,6 +76,8 @@ The carriage and the wands are unchanged. Not printed.
 - Both rings against the ten panel tops in their nominal place: 0 mm3.
 - One panel top moved 0.4 mm inward or outward: 0 mm3. Moved 1.0 mm: only its fingers (inward)
   or its ramps (outward) overlap.
+- An end panel moved 0.4 mm along the ring, away from its neighbour: 0 mm3. Moved 1.0 mm: only
+  the end cap overlaps (P1 and P10).
 - A 6.5 mm pin through each of the four board holes: 0 mm3 against the flanges.
 - STL meshes watertight; the flanged plate stays 13 mm inside a 256 mm bed.
 - `../printed_sensor_holder/build_for_ring_v3.py`: spider against both rings and the panels 0 mm3,

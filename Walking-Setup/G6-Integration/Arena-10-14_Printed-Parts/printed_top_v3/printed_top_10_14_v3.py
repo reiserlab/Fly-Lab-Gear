@@ -13,6 +13,10 @@ steers the panel tops into place instead of fitting them closely.
     receptacle narrows that to 0.5 mm over the last 5 mm of travel and catches a panel top
     that leans outward. The ramps touch the receptacle housing backs only.
   - The plate rests on the board top edges and is relieved above the receptacles.
+  - Ends: past the free edge of P1 and of P10 the ring carries a cap, a wall that comes
+    down beside the board's side edge. Its inner face is tapered: 2.5 mm clear of the board
+    edge at the bottom, 0.5 mm when seated. It pushes an end panel that has drifted outward
+    back towards its neighbour, so the row of ten panels stays closed up.
 
 Flanged variant: a flange behind P2 and one behind P9, each with two holes straight above
 the arena board's mounting holes H1/H2 (x = -127, y = +/-25.4) and H3/H4 (x = +127,
@@ -74,6 +78,13 @@ RAMP_W = 3.0
 RAMP_U = 19.9                 # centre, along the panel (receptacles span 8.8 .. 22.0)
 RAMP_CLEAR = 0.5              # ramp to the receptacle back when seated
 RAMP_Z = -2.0                 # the ramp ends here; above it the face is straight
+
+# ---- end caps (free edge of P1 and of P10) ---------------------------------------
+CAP_CLEAR = 0.5               # cap face to the nominal board side edge, seated
+CAP_ENTRY = 2.0               # extra clearance at the bottom of the cap (the taper)
+CAP_T = 1.6                   # cap thickness at the bottom
+CAP_Z = -3.0                  # the taper ends here; above it the face is straight
+CAP_FRONT = 1.0               # the cap starts this far inside the LED face
 
 # ---- flanges for support posts (behind P2 and P9) ---------------------------------
 HOLE_X = 127.0                # arena board mounting holes H1..H4, from the arena centre
@@ -170,6 +181,23 @@ def place(solid, angle):
     return solid.rotate((0, 0, 0), (0, 0, 1), angle)
 
 
+def end_cap(sgn):
+    """Plate, outside wall and cap past the free edge of an end panel (sgn = +1: the CCW side)."""
+    e = BOARD_W / 2 + CAP_CLEAR
+    u1 = e + CAP_ENTRY + CAP_T
+    def span(a, b):
+        return sorted((sgn * a, sgn * b))
+    lo, hi = span(A_IN * TAN - 1.0, u1)
+    c = box(lo, hi, A_IN, A_OUT, 0, PLATE_T)
+    lo, hi = span(A_WALL * TAN - 1.0, u1)
+    c = c.union(box(lo, hi, A_WALL, A_OUT, -WALL_DEPTH + WALL_CHAMFER, 0))
+    pts = [(e, 0.01), (e, CAP_Z), (e + CAP_ENTRY, -WALL_DEPTH + WALL_CHAMFER), (u1, -WALL_DEPTH + WALL_CHAMFER),
+           (u1, 0.01)]
+    cap = (cq.Workplane("YZ").polyline([(sgn * u, z) for u, z in pts]).close()
+           .extrude(A_OUT - (A_LED - CAP_FRONT)).translate((A_LED - CAP_FRONT, 0, 0)))
+    return c.union(cap)
+
+
 def flange():
     """One flange, in the slot frame of P2 or P9 (the holes are at x = HOLE_X, y = +/-HOLE_Y)."""
     z0 = PLATE_T - FLANGE_T
@@ -192,12 +220,15 @@ def flange():
     return f
 
 
-def build(angles=SLOT_ANGLES, flanges=False):
+def build(angles=SLOT_ANGLES, flanges=False, caps=True):
     seg = slot_body()
     ring = None
     for a in angles:
         part = place(seg, a)
         ring = part if ring is None else ring.union(part)
+    if caps and len(angles) == len(SLOT_ANGLES):
+        ring = ring.union(place(end_cap(+1), SLOT_ANGLES[0]))     # P1: free side is CCW
+        ring = ring.union(place(end_cap(-1), SLOT_ANGLES[-1]))    # P10: free side is CW
     if flanges:
         for a in (P2_ANGLE, P9_ANGLE):
             ring = ring.union(place(flange(), a))
@@ -238,6 +269,16 @@ if __name__ == "__main__":
     for lean in (-1.0, -0.4, 0.4, 1.0):
         v = vol(slot_body().intersect(panel_top().translate((lean, 0, 0))))
         print(f"   one panel top moved {lean:+.1f} mm radially: overlap {v:.2f} mm3")
+    p1, p10 = place(panel_top(), SLOT_ANGLES[0]), place(panel_top(), SLOT_ANGLES[-1])
+    for d in (0.4, 1.0):          # an end panel moved along its own face, away from its neighbour
+        t = math.radians(SLOT_ANGLES[0] + 90)
+        v1 = vol(ring.intersect(p1.translate((d * math.cos(t), d * math.sin(t), 0))))
+        t = math.radians(SLOT_ANGLES[-1] - 90)
+        v10 = vol(ring.intersect(p10.translate((d * math.cos(t), d * math.sin(t), 0))))
+        print(f"   end panel moved {d} mm outward along the ring: P1 {v1:.2f}, P10 {v10:.2f} mm3 "
+              f"(caps; must be > 0 only past {CAP_CLEAR} mm)")
+    print(f"end caps: entry {CAP_CLEAR + CAP_ENTRY:.1f} mm, seated {CAP_CLEAR} mm from the nominal board edge, "
+          f"{math.degrees(math.atan(CAP_ENTRY / (WALL_DEPTH - WALL_CHAMFER + CAP_Z))):.0f} deg from vertical")
     print(f"finger: {FINGER_NET_W:.1f} mm wide, {FINGER_K:.1f} N/mm at the land; entry {FUNNEL + LAND_CLEAR:.1f} mm "
           f"inward, {REC_CLEAR:.1f} mm outward; seated play {LAND_CLEAR + RAMP_CLEAR:.1f} mm")
     # flange holes against the board's mounting holes (global frame)
