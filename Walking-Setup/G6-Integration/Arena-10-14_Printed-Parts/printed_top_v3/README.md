@@ -55,7 +55,39 @@ The grey posts in the renderings are stand-ins (12.7 mm diameter); their length 
 arena board. Post length = that height minus 1.6 mm (plus the 0.6 mm seat). The renderings use an
 approximate height.
 
-## Tie posts (flange to arena board)
+## Side braces and lock strips (flange to arena board)
+
+`side_brace_10_14.py` writes `side_brace_10-14` and `lock_strip_10-14` (.step/.stl, both print flat,
+no supports). One brace and one strip per side. They replace the tie posts below.
+
+![brace and strip on the arena](render_side_brace.png)
+![lock strip on the flange](render_lock_strip.png)
+
+- **Brace**: a flat 4 mm frame, two legs on the two board mounting holes (50.8 mm apart) joined by an X
+  and a top bar. It is a rigid prop: the flange seats rest on its shoulders, 98.0 mm above the board,
+  which puts the ring 0.5 mm above the panel top edges at the assumed panel height
+  (`PANEL_TOP_H` 98.5 = two 45 mm panels + 8.5 mm header; measure and edit).
+- **Bottom**: each leg ends in a 4.8 x 4 mm peg, 1.4 mm long, in the 6.5 mm board hole. The peg stops
+  0.2 mm inside the 1.6 mm board, so nothing is below the board and the arena sits flat on the table.
+  The pegs locate the brace; they do not lock it to the board.
+- **Top**: each leg ends in a tenon with a neck and a head that goes up through the 6.6 mm flange hole.
+  The 1.5 mm strip lies on the flange, drops over both heads through the wide ends of its two keyholes
+  and slides 5.4 mm outward (away from the arena centre) until the narrow ends are under the heads.
+  Two 0.12 mm bumps at each keyhole hold it there. Locked, the ring cannot lift off the brace.
+- The X starts 36 mm above the board and there is no bottom bar, to clear the XT30 power connector and
+  its plug, which sit between the two holes on the P9 side.
+- Fit: put both tenons of a brace up through a flange, lock the strip, repeat on the other side, then
+  lower the ring with its braces onto the arena so the four pegs enter the board holes.
+
+Checked in the script: brace and strip are single solids; no overlap with ring, panels, board or the
+power connector block on either side; lowest point is above the board underside; strip locked cannot
+lift 0.6 mm; ring cannot lift 0.5 mm with the strip locked; a 0.5 mm shift along the hole line hits
+the board. Not checked: detent force, stiffness of the assembly, a printed part.
+
+## Tie posts (flange to arena board) - superseded
+
+Printed and tried: the split pin at the bottom did not hold in the board hole and kept popping out,
+and the pin reaches 5.2 mm below the board, so the arena cannot sit on the table. Kept for reference.
 
 ![tie post](tie_post.png)
 
@@ -77,6 +109,7 @@ board hole below it. No screws or inserts. Four are needed. Not printed.
   panels. The post can face either way in the round holes.
 - **Printing:** flat, as exported. In-plane gaps are 0.6 mm or more. `plate_ring_10-14_v3_flanged.3mf`
   has six posts (two spare) lying inside the ring; `plate_tie_posts_x4.3mf` has the posts alone.
+  `plate_side_braces.3mf` has two side braces and three lock strips (one spare).
 
 Checks (`tie_post_10_14.py`): the pin clears both holes (corner radius 3.08 mm against 3.25 and
 3.30); each prong moves in 1.0 mm to pass, strain 0.7 %; standing at the holes the post clears
@@ -117,6 +150,7 @@ The carriage and the wands are unchanged. Not printed.
 
     python3 printed_top_10_14_v3.py
     python3 ../printed_sensor_holder/build_for_ring_v3.py
+    python3 side_brace_10_14.py
     python3 tie_post_10_14.py
     python3 make_plates.py
     python3 draw_tie_post.py
