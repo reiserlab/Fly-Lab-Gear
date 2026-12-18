@@ -116,7 +116,7 @@ board hole below it. No screws or inserts. Four are needed. Not printed.
   panels. The post can face either way in the round holes.
 - **Printing:** flat, as exported. In-plane gaps are 0.6 mm or more. `plate_ring_10-14_v3_flanged.3mf`
   has six posts (two spare) lying inside the ring; `plate_tie_posts_x4.3mf` has the posts alone.
-  `plate_side_braces.3mf` has two side braces, three lock strips and three foot strips (one spare of each).
+  `plate_side_braces.3mf` has two side braces, two lock strips and two foot strips.
 
 Checks (`tie_post_10_14.py`): the pin clears both holes (corner radius 3.08 mm against 3.25 and
 3.30); each prong moves in 1.0 mm to pass, strain 0.7 %; standing at the holes the post clears

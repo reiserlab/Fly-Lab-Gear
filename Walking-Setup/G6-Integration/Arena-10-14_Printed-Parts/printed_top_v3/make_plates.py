@@ -5,7 +5,7 @@
   plate_ring_10-14_v3_flanged.3mf   the ring with the two post flanges, turned 45 deg to fit the bed,
                                     with six tie posts (four needed, two spare) lying inside it
   plate_tie_posts_x4.3mf            the four tie posts alone (superseded by the side braces)
-  plate_side_braces.3mf             two side braces, three lock strips and three foot strips (two of each needed)
+  plate_side_braces.3mf             two side braces, two lock strips and two foot strips
   plate_test_coupon_10-14_v3.3mf    a two-panel piece (P2 and P3, one seam)
   plate_spider_ring_mount_v3.3mf    the sensor spider and the ring mount cut for this ring
 
@@ -23,7 +23,7 @@ PLATES = {"plate_ring_10-14_v3": ["printed_top_10-14_v3"],
           "plate_spider_ring_mount_v3": ["../printed_sensor_holder/sensor_spider_10-14_v3",
                                          "../printed_sensor_holder/ring_mount_10-14_v3"]}
 PLATES["plate_tie_posts_x4"] = ["tie_post_10-14"] * 4
-PLATES["plate_side_braces"] = ["side_brace_10-14"] * 2 + ["lock_strip_10-14"] * 3 + ["foot_strip_10-14"] * 3
+PLATES["plate_side_braces"] = ["side_brace_10-14"] * 2 + ["lock_strip_10-14"] * 2 + ["foot_strip_10-14"] * 2
 # parts laid inside the first part of a plate: (name, x, y of its centre, turn in degrees), in that
 # part's own STL frame (the ring STL is the arena seen from below: arena y is -y here)
 INSIDE = {"plate_ring_10-14_v3_flanged": [("tie_post_10-14", 0.0, yy, 90.0) for yy in (53.0, 31.0, 9.0, -13.0, -35.0, -57.0)]}
