@@ -55,34 +55,41 @@ The grey posts in the renderings are stand-ins (12.7 mm diameter); their length 
 arena board. Post length = that height minus 1.6 mm (plus the 0.6 mm seat). The renderings use an
 approximate height.
 
-## Side braces and lock strips (flange to arena board)
+## Side braces, lock strips and foot strips (flange to arena board)
 
-`side_brace_10_14.py` writes `side_brace_10-14` and `lock_strip_10-14` (.step/.stl, both print flat,
-no supports). One brace and one strip per side. They replace the tie posts below.
+`side_brace_10_14.py` writes `side_brace_10-14`, `lock_strip_10-14` and `foot_strip_10-14` (.step/.stl,
+all print flat as exported, no supports). One brace, one lock strip and one foot strip per side. They replace the tie posts below.
 
 ![brace and strip on the arena](render_side_brace.png)
 ![lock strip on the flange](render_lock_strip.png)
+![foot strip under the board](render_foot_strip.png)
 
 - **Brace**: a flat 4 mm frame, two legs on the two board mounting holes (50.8 mm apart) joined by an X
   and a top bar. It is a rigid prop: the flange seats rest on its shoulders, 98.0 mm above the board,
   which puts the ring 0.5 mm above the panel top edges at the assumed panel height
   (`PANEL_TOP_H` 98.5 = two 45 mm panels + 8.5 mm header; measure and edit).
-- **Bottom**: each leg ends in a 4.8 x 4 mm peg, 1.4 mm long, in the 6.5 mm board hole. The peg stops
-  0.2 mm inside the 1.6 mm board, so nothing is below the board and the arena sits flat on the table.
-  The pegs locate the brace; they do not lock it to the board.
+- **Bottom**: each leg ends in a 4.8 x 4 mm peg through the 6.5 mm board hole, then a neck and a head
+  that reach 2.9 mm below the board. The foot strip (3.2 mm) is pushed up over both heads from below
+  and slid 5.4 mm outward, the same keyhole lock as on top. The heads lie in pockets in its underside,
+  so the strip's flat underside is the lowest point: the arena stands on the two foot strips, 3.2 mm
+  above the table. A notch in the strip's outer edge clears the solder pins of the power connector.
+  Not checked: that no other pin under the board is longer than 3.2 mm.
 - **Top**: each leg ends in a tenon with a neck and a head that goes up through the 6.6 mm flange hole.
   The 1.5 mm strip lies on the flange, drops over both heads through the wide ends of its two keyholes
   and slides 5.4 mm outward (away from the arena centre) until the narrow ends are under the heads.
   Two 0.12 mm bumps at each keyhole hold it there. Locked, the ring cannot lift off the brace.
 - The X starts 36 mm above the board and there is no bottom bar, to clear the XT30 power connector and
   its plug, which sit between the two holes on the P9 side.
-- Fit: put both tenons of a brace up through a flange, lock the strip, repeat on the other side, then
-  lower the ring with its braces onto the arena so the four pegs enter the board holes.
+- Fit: put both tenons of a brace up through a flange and lock the top strip; repeat on the other side.
+  Lower the ring with its braces onto the arena so the four pegs go through the board holes. Let one
+  side of the board hang 25 mm over the table edge, push a foot strip up over the two heads and slide
+  it outward; repeat on the other side.
 
 Checked in the script: brace and strip are single solids; no overlap with ring, panels, board or the
 power connector block on either side; lowest point is above the board underside; strip locked cannot
 lift 0.6 mm; ring cannot lift 0.5 mm with the strip locked; a 0.5 mm shift along the hole line hits
-the board. Not checked: detent force, stiffness of the assembly, a printed part.
+the board; foot strip locked cannot drop 0.6 mm and clears the power pins over its whole slide.
+Not checked: detent force, stiffness of the assembly, a printed part.
 
 ## Tie posts (flange to arena board) - superseded
 
@@ -109,7 +116,7 @@ board hole below it. No screws or inserts. Four are needed. Not printed.
   panels. The post can face either way in the round holes.
 - **Printing:** flat, as exported. In-plane gaps are 0.6 mm or more. `plate_ring_10-14_v3_flanged.3mf`
   has six posts (two spare) lying inside the ring; `plate_tie_posts_x4.3mf` has the posts alone.
-  `plate_side_braces.3mf` has two side braces and three lock strips (one spare).
+  `plate_side_braces.3mf` has two side braces, three lock strips and three foot strips (one spare of each).
 
 Checks (`tie_post_10_14.py`): the pin clears both holes (corner radius 3.08 mm against 3.25 and
 3.30); each prong moves in 1.0 mm to pass, strain 0.7 %; standing at the holes the post clears
