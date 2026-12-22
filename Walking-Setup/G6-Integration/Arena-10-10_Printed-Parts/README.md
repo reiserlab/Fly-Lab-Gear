@@ -96,37 +96,56 @@ Needs `cadquery`, `trimesh`, `matplotlib`.
 
 ## Single-panel light shroud
 
-`panel_shroud_10_10.py` writes `panel_shroud_10-10` and `shroud_clip_10-10` (.step/.stl). Print both
-in black, as exported, no supports. `plate_panel_shroud.3mf` has the shroud and two clips (one spare).
+`panel_shroud_10_10.py` writes `panel_shroud_10-10` (the funnel), `shroud_rails_10-10` and
+`shroud_clip_10-10` (.step/.stl). Print all three in black, as exported, no supports.
+`plate_panel_shroud.3mf` has the funnel, the rails and two clips (one spare).
 
-![shroud from inside the arena](render_shroud_inside.png)
-![clip on the outside of the ring](render_shroud_clip.png)
-![cut through the middle](render_shroud_cut.png)
+![funnel at the top row](render_shroud_top.png)
+![funnel at the bottom row](render_shroud_bottom.png)
+![tab and clip on the ring](render_shroud_clip.png)
 
-A funnel that hangs from the top ring over one panel of the top row, with one Qwiic / STEMMA QT
-sensor board inside, facing the panel. The other panels can then be switched on and off while the
-sensor reads this one (for example, to see whether a panel dims as the arena's load goes up).
+A funnel with one Qwiic / STEMMA QT sensor board inside, facing one panel. It slides on two rails
+that hang from the top ring, and stops in front of the top row, the bottom row or two heights in
+between. The other panels can then be switched on and off while the sensor reads this one (for
+example, to see whether a panel dims as the arena's load goes up).
 
-- **Sensor**: the board snaps onto four pegs on the inside of the back wall, the same seat as the
-  sensor wand. Its surface is about 29 mm in front of the LEDs, on the panel's centre line, 22.5 mm
-  below the panel top edge. The cable plugs into the board's upper connector through a slot in the
-  top wall. A 3.2 mm hole behind the board is for pushing it off the pegs.
-- **Mouth**: 41.4 x 42.0 mm inside, 1.0 mm (top edge) to 1.6 mm (bottom edge) in front of the LED
-  tops. It does not touch the panel. The two top corners step in around the ring's corner fingers
-  and hide 6.5 x 16.4 mm of the panel at each (three LED columns, seven rows).
-- **Fitting**: the mouth reaches under the ring's plate, so the shroud cannot come straight down.
-  Lower it into the arena about 4 mm inward of its place until the tab rests on the ring, push it
-  outward until it stops against the ring's inner edge, then push the clip onto the ring from
-  outside, between the two guide ribs, until its ridge drops into the groove in the tab.
-- **Clip**: a C over the tab and under the ring's outside wall. It keeps the shroud from tipping
-  toward the panel and from sliding back inward.
+- **Funnel**: the same part for every position. The board snaps onto four pegs on the inside of the
+  back wall, the same seat as the sensor wand; its surface is about 29 mm in front of the LEDs. The
+  cable plugs into the board's upper connector through a slot in the top wall. A 3.2 mm hole behind
+  the board is for pushing it off the pegs. The mouth is 31.4 x 41.8 mm inside: all 20 LED rows of
+  one panel and the middle 14 of its 20 columns. It is narrower than the panel so that it passes
+  between the ring's corner fingers, and so its edge is 5 mm away from the neighbouring panels.
+- **Rails**: a tab on the ring's plate, two rails 4.5 mm in front of the LEDs and a bar across the
+  bottom. A V rib on each side of the funnel runs in a V groove in each rail; a nub on the funnel
+  clicks into a dimple at each stop. The top stop is also a hard stop (under the frame's top block),
+  the bottom stop too (on the bottom bar).
+- **Stops**: sensor 22.8, 37.8, 52.8 and 67.8 mm below the panel top edge (row centres are 22.5 and
+  67.5). The rails lean 0.5 degrees, so the mouth is 1.0 to 1.4 mm from the LED tops at the top stop
+  and 1.4 to 1.8 mm at the bottom stop. It does not touch the panels.
+- **Clip**: a C over the tab and under the ring's outside wall. It keeps the frame from tipping
+  toward the panels and from sliding back inward.
 
-Checked in the script: no overlap with the ring, this panel, the panel below or the two neighbours,
-seated, while it is lowered and while it is pushed outward; it cannot come straight down; the clip
-goes on from outside without touching the ring and cannot lift; the plug passes the slot. Clip jaw:
-about 6 N to push on, 0.74 % strain while the ridge passes.
+Fitting:
 
-Not checked or not known: how much light still gets in through the 1.0 to 1.6 mm gap at the mouth
+1. Off the arena, press the funnel between the rails near the middle of their length (the rails
+   spring apart over the V ribs, about 3 N each), then slide it to a stop.
+2. The mouth reaches under the ring's plate, so the assembly cannot come straight down. Lower it into
+   the arena about 2.5 mm inward of its place until the tab rests on the ring, then push it outward
+   until it stops against the ring's inner edge.
+3. Push the clip onto the ring from outside, between the two guide ribs, until its ridge drops into
+   the groove in the tab.
+
+To change row, take the assembly off and slide the funnel; at the two middle stops it can also be
+slid in place.
+
+Checked in the script, at every stop: no overlap of the funnel with the ring, the panel column, its
+two neighbours or the rails. For the top and bottom stops: the assembly clears everything while it
+is lowered and pushed outward, and cannot come straight down. The rails clear the ring, the panels
+and the arena board; the funnel cannot leave the rails inward, upward past the top stop or downward
+past the bottom stop; the clip goes on from outside without touching the ring and cannot lift; the
+plug passes the slot.
+
+Not checked or not known: how much light still gets in through the 1.0 to 1.8 mm gap at the mouth
 and through the cable slot (a strip of black felt on the mouth edge and tape over the slot would
-close them); how opaque the black filament is at 1.6 mm; the clip's hold; a printed part. The shroud
-is for the top row only.
+close them); how opaque the black filament is at 1.6 mm; the feel of the detents and of the V ribs
+in the grooves (0.2 mm clearance); the clip's hold; a printed part.
