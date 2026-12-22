@@ -5,7 +5,7 @@ line facing the panel, and walls that panel off from the others, so the sensor r
 while the others are switched on and off. The funnel slides on two rails and stops in front of
 the top row, the bottom row, or two heights in between.
 
-Three parts, all printed without supports (print them in black):
+Four parts, all printed without supports (print them in black):
 
   funnel   a four-sided funnel, the same for every position. Its mouth stands about 1 mm in
            front of the LED tops. It is narrower than the panel (RIM_HALF), so it passes between
@@ -17,11 +17,18 @@ Three parts, all printed without supports (print them in black):
            a V groove on its inside face and four dimples, STOP_PITCH apart.
   clip     a C that is pushed onto the ring from outside, over the tab and under the ring's
            outside wall. A ridge under its upper jaw drops into a groove in the tab.
+  foot clip  holds the bottom of the frame. A post under the frame's bottom bar hangs into the
+           round hole of the arena board, 0.3 mm inside its edge. The foot clip is pushed
+           outward onto the board's edge, one pair of jaws each side of the post (between the
+           panel's two sockets), until its back bar is behind the post. The post is then held
+           between the board's edge and the bar; it is free up and down, so the height of the
+           board does not matter.
 
 Assembly: off the arena, press the funnel between the rails near the middle of their length
 (they spring apart over the V ribs), then slide it to a stop. The mouth reaches under the ring's
 plate, so the assembly cannot come straight down: lower it SLIDE further inward than its final
-place, push it outward until the frame meets the plate's inner edge, then push the clip on.
+place, push it outward until the frame meets the plate's inner edge, then push the clip on
+and the foot clip on.
 
 The rails lean TILT degrees (bottom end toward the arena centre), so the mouth is a little
 further from the LEDs at the bottom: slack at the clip lets the frame tip toward the panels.
@@ -30,7 +37,8 @@ Frame: the ring's slot frame for the panel at 0 deg (x radial outward, y along t
 z up, z = 0 at the panel top edge). s = A_LED - x is the distance in front of the LED tops.
 
 Run:  python3 panel_shroud_10_10.py        (needs cadquery)
-Writes panel_shroud_10-10 (the funnel), shroud_rails_10-10 and shroud_clip_10-10
+Writes panel_shroud_10-10 (the funnel), shroud_rails_10-10, shroud_clip_10-10 and
+shroud_foot_clip_10-10
 (.step in the arena frame, .stl as printed).
 """
 import importlib.util
@@ -68,7 +76,7 @@ PLUG = (4.0, 5.4, 1.2)        # cable slot in the top wall: half width, s from s
 POKE_D = 3.2                  # hole behind the board, to push it off the pegs
 RIB_S, RIB_H = 6.5, 1.0       # V rib on each side: crest position and height
 NUB_R, NUB_H = 0.8, 0.6       # detent nub on each side, behind the rib
-SLIDE = 2.5                   # the assembly is lowered this far inward of its final place
+SLIDE = 3.0                   # the assembly is lowered this far inward of its final place
 
 # ---- rails ----------------------------------------------------------------------
 TILT = 0.5                    # degrees
@@ -107,6 +115,22 @@ HOOK_CLEAR = 0.1
 RIDGE = 0.5                   # ridge under the upper jaw (below the jaw's underside)
 JAW_REACH_S = 2.0             # the upper jaw ends here
 RAIL_U0 = RIM_HALF + RAIL_CLEAR
+
+# ---- post and foot clip (arena board: 1.6 mm, round hole of radius 68) ------------------
+HOLE_R = 68.0
+BOARD_PCB_T = 1.6
+POST_HALF = 3.5
+POST_GAP = 0.3                # post to the board's edge
+POST_BELOW = 0.5              # the post ends this far below the board
+FC_U0, FC_U1 = 4.2, 8.2       # each pair of jaws, along the panel (the sockets start at 8.8)
+FC_BAR_GAP = 0.3              # back bar to the post
+FC_BAR_T = 2.5
+FC_SLOT = 1.75                # between the jaws
+FC_BUMP = 0.3                 # under the tip of each upper jaw: grips a 1.6 mm board by 0.15 mm
+FC_TOP_T, FC_BOT_T = 0.9, 1.0
+FC_REACH = 5.6                # jaws over the board, from its edge
+S_EDGE = A_LED - HOLE_R       # the board's edge in s, at the panel's centre line
+POST_S0 = S_EDGE + POST_GAP
 RAIL_U1 = RAIL_U0 + RAIL_W
 
 
@@ -176,6 +200,9 @@ def rails():
             rail = rail.cut(d)
         r = r.union(rail)
     r = tilt(r)
+    s_bar = RAIL_S1 - z_bar1 * math.tan(math.radians(TILT))                                   # back of the bar, tilted
+    r = r.union(top.box(-POST_HALF, POST_HALF, sx(s_bar), sx(POST_S0),
+                        ARENA_BOARD_Z - BOARD_PCB_T - POST_BELOW, z_bar1))                  # post into the board's hole
     s0 = S_PLATE_IN + WEB_CLEAR
     r = r.union(top.box(-RAIL_U1, RAIL_U1, sx(RAIL_S1), sx(s0), Z_WEB0, Z_TAB1))             # web block
     r = r.cut(top.box(-40, 40, sx(60), sx(-20), Z_TAB1, 20))
@@ -199,6 +226,42 @@ def clip():
     return c.clean()
 
 
+def post_back_s():
+    z_bar1 = Z_F1 - (N_STOPS - 1) * STOP_PITCH - 0.3
+    return RAIL_S1 - z_bar1 * math.tan(math.radians(TILT))
+
+
+def foot_clip():
+    """In place on the arena board's edge."""
+    zt, zb = ARENA_BOARD_Z, ARENA_BOARD_Z - BOARD_PCB_T
+    z0, z1 = zb - 0.075 - FC_BOT_T, zb - 0.075 + FC_SLOT + FC_TOP_T          # the slot is centred on the board
+    s_bar = post_back_s() + FC_BAR_GAP
+    c = top.box(-FC_U1, FC_U1, sx(s_bar + FC_BAR_T), sx(s_bar), z0, z1)                       # back bar
+    for sg in (-1, 1):
+        lo, hi = sorted((sg * FC_U0, sg * FC_U1))
+        e = A_LED - math.sqrt(HOLE_R ** 2 - FC_U1 ** 2) + 0.15                                # spine face, clear of the edge
+        c = c.union(top.box(lo, hi, sx(s_bar + 0.01), sx(e), z0, z1))                         # arm and spine
+        c = c.union(prism_sz([(e + 0.01, z0), (S_EDGE - FC_REACH + 0.6, z0), (S_EDGE - FC_REACH, z0 + 0.6),
+                              (S_EDGE - FC_REACH, z0 + FC_BOT_T), (e + 0.01, z0 + FC_BOT_T)], lo, hi))      # lower jaw
+        c = c.union(prism_sz([(e + 0.01, z1), (S_EDGE - FC_REACH, z1), (S_EDGE - FC_REACH, z1 - FC_TOP_T + 0.5),
+                              (S_EDGE - FC_REACH + 0.5, z1 - FC_TOP_T), (e + 0.01, z1 - FC_TOP_T)], lo, hi))  # upper jaw
+        c = c.union(cq.Workplane("XZ").circle(0.8).extrude(hi - lo).translate((sx(S_EDGE - FC_REACH + 1.6), hi, z1 - FC_TOP_T + 0.8 - FC_BUMP))
+                    .intersect(top.box(lo, hi, sx(S_EDGE - FC_REACH + 3), sx(S_EDGE - FC_REACH), z1 - FC_TOP_T - 1, z1 - FC_TOP_T + 0.1)))
+    return c.clean()
+
+
+def arena_board():
+    """The arena board round this panel and its neighbours, and their sockets (2.54 mm, 8.5 high)."""
+    b = (cq.Workplane("XY").circle(HOLE_R + 40).circle(HOLE_R).extrude(BOARD_PCB_T)
+         .translate((0, 0, ARENA_BOARD_Z - BOARD_PCB_T)))
+    for a in (-36.0, 0.0, 36.0):
+        for sg in (-1, 1):
+            lo, hi = sorted((sg * (top.REC_CENTER - top.REC_W / 2), sg * top.REC_END))
+            b = b.union(top.place(top.box(lo, hi, top.PIN_APOTHEM - 1.27, top.PIN_APOTHEM + 1.27,
+                                          ARENA_BOARD_Z, -2 * ROW_PITCH), a))
+    return b
+
+
 def board():
     b = top.box(-BOARD_W / 2, BOARD_W / 2, sx(S_SEAT), sx(S_SEAT - BOARD_T), Z_C - BOARD_H / 2, Z_C + BOARD_H / 2)
     for su in (-1, 1):
@@ -208,13 +271,13 @@ def board():
 
 
 def this_panel():
-    """One panel column: both rows, full height, and the arena board below."""
+    """One panel column: both rows, full height."""
     h = top.BOARD_W / 2
     p = top.panel_top(ROW_PITCH - 0.05)
     p = p.union(top.box(-h, h, top.A_FRONT, top.A_BACK, -2 * ROW_PITCH, -ROW_PITCH - 0.05))
     p = p.union(top.box(-h + top.LED_MARGIN, h - top.LED_MARGIN, A_LED, top.A_FRONT,
                         -2 * ROW_PITCH + top.LED_MARGIN, -ROW_PITCH - top.LED_MARGIN))
-    return p.union(top.box(-h, h, 20, top.A_BACK + 10, ARENA_BOARD_Z - 1.6, ARENA_BOARD_Z))
+    return p
 
 
 def vol(wp):
@@ -222,8 +285,8 @@ def vol(wp):
 
 
 if __name__ == "__main__":
-    fu, ra, cl = funnel(), rails(), clip()
-    for name, part in (("funnel", fu), ("rails", ra), ("clip", cl)):
+    fu, ra, cl, fc = funnel(), rails(), clip(), foot_clip()
+    for name, part in (("funnel", fu), ("rails", ra), ("clip", cl), ("foot clip", fc)):
         bb = part.val().BoundingBox()
         print(f"{name}: solids {len(part.solids().vals())}  {vol(part) / 1000:.1f} cm3  "
               f"{bb.xlen:.1f} x {bb.ylen:.1f} x {bb.zlen:.1f} mm")
@@ -231,6 +294,8 @@ if __name__ == "__main__":
     pn = this_panel()
     for a in (-36.0, 36.0):
         pn = pn.union(top.place(this_panel(), a))
+    ab = arena_board()
+    pn = pn.union(ab)
     mv = lambda part, ds=0.0, dz=0.0: part.translate((-ds, 0, dz))
     sens = S_SEAT - BOARD_T - SENSOR_PROUD
     print(f"sensor surface about {sens:.1f} mm in front of the LED tops; mouth inside {2 * (RIM_HALF - WALL):.1f} x "
@@ -251,7 +316,7 @@ if __name__ == "__main__":
                   f"pushed outward into place {w2:.4f}; straight down instead {max(vol(mv(asm, 0, dz).intersect(ring)) for dz in (2, 20, 47, 60, 92)):.2f} mm3 "
                   f"(must collide)")
     f = tilt(fu, 0)
-    print(f"rails vs ring {vol(ra.intersect(ring)):.4f}, vs panels and arena board {vol(ra.intersect(pn)):.4f}; pushed 0.5 mm "
+    print(f"rails vs ring {vol(ra.intersect(ring)):.4f}, vs panels, arena board and sockets {vol(ra.intersect(pn)):.4f}; pushed 0.5 mm "
           f"further outward vs ring {vol(mv(ra, -0.5).intersect(ring)):.2f} (must collide), vs panels {vol(mv(ra, -0.5).intersect(pn)):.4f}")
     print(f"funnel between stops (7 mm down): vs rails {vol(tilt(fu.translate((0, 0, -7.0))).intersect(ra)):.3f} mm3 (the two "
           f"nubs, {NUB_H - RAIL_CLEAR:.2f} mm each); pushed up 0.5 mm at the top stop {vol(tilt(fu.translate((0, 0, 0.5))).intersect(ra)):.2f}, "
@@ -260,6 +325,15 @@ if __name__ == "__main__":
     print(f"clip vs ring {vol(cl.intersect(ring)):.4f}, vs panels {vol(cl.intersect(pn)):.4f}, vs tab {vol(cl.intersect(ra)):.3f} mm3 "
           f"(ridge in the groove, {RIDGE - JAW_GAP - GROOVE_DEPTH:.2f} mm preload); pushed on from outside vs ring "
           f"{max(vol(mv(cl, -d).intersect(ring)) for d in (1, 2, 4, 8, 14)):.4f}; lifted 0.5 mm {vol(mv(cl, 0, 0.5).intersect(ring)):.2f} mm3 (must collide)")
+    path = max(vol(mv(fc, d).intersect(ra)) + vol(mv(fc, d).intersect(pn.cut(ab))) for d in (0, 1, 2, 3.5, 5))
+    print(f"foot clip: vs rails and panels, in place and while it is pushed on, {path:.4f}; vs arena board and sockets "
+          f"{vol(fc.intersect(ab)):.3f} mm3 (the two grip bumps, {FC_BUMP - (FC_SLOT - BOARD_PCB_T):.2f} mm each); frame pushed 0.5 mm outward "
+          f"vs board {vol(mv(ra, -0.5).intersect(ab)):.2f}, pulled 0.5 mm inward vs foot clip {vol(mv(ra, 0.5).intersect(fc)):.2f} mm3 (must both collide)")
+    Lj = FC_REACH - 1.6 + 0.65            # spine to the bump
+    kj = 3 * 2400.0 * (FC_U1 - FC_U0) * FC_TOP_T ** 3 / 12 / Lj ** 3
+    dj = FC_BUMP - (FC_SLOT - BOARD_PCB_T)
+    print(f"foot clip jaws: about {kj:.0f} N/mm each, {kj * dj:.1f} N on a 1.6 mm board, strain {150 * FC_TOP_T * dj / Lj ** 2:.2f} %; "
+          f"post {POST_GAP} mm from the board edge, {S_EDGE:.2f} mm in front of the LED tops")
     bd = tilt(board())
     plug = tilt(top.box(-3.2, 3.2, sx(S_SEAT - BOARD_T), sx(S_SEAT - BOARD_T - 3.2), Z_C + BOARD_H / 2 - 4.5, 2.0))
     print(f"board on the pegs: overlap {vol(bd.intersect(f)):.3f} mm3 (press fit of the four pegs only); connector and plug "
@@ -272,6 +346,9 @@ if __name__ == "__main__":
     cq.exporters.export(f, os.path.join(HERE, "panel_shroud_10-10.step"))
     cq.exporters.export(ra, os.path.join(HERE, "shroud_rails_10-10.step"))
     cq.exporters.export(cl, os.path.join(HERE, "shroud_clip_10-10.step"))
+    cq.exporters.export(fc, os.path.join(HERE, "shroud_foot_clip_10-10.step"))
+    p = fc.rotate((0, 0, 0), (0, 1, 0), 90)                      # back bar on the bed, jaws up
+    cq.exporters.export(p.translate((0, 0, -p.val().BoundingBox().zmin)), os.path.join(HERE, "shroud_foot_clip_10-10.stl"), **kw)
     p = fu.rotate((0, 0, 0), (0, 1, 0), -90)                     # back wall on the bed, mouth up
     cq.exporters.export(p.translate((0, 0, -p.val().BoundingBox().zmin)), os.path.join(HERE, "panel_shroud_10-10.stl"), **kw)
     p = ra.rotate((sx(RAIL_S0), 0, 0), (sx(RAIL_S0), 1, 0), -TILT).rotate((0, 0, 0), (0, 1, 0), 90)   # rails flat on the bed

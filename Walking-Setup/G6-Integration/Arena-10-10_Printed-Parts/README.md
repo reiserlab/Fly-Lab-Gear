@@ -96,13 +96,15 @@ Needs `cadquery`, `trimesh`, `matplotlib`.
 
 ## Single-panel light shroud
 
-`panel_shroud_10_10.py` writes `panel_shroud_10-10` (the funnel), `shroud_rails_10-10` and
-`shroud_clip_10-10` (.step/.stl). Print all three in black, as exported, no supports.
-`plate_panel_shroud.3mf` has the funnel, the rails and two clips (one spare).
+`panel_shroud_10_10.py` writes `panel_shroud_10-10` (the funnel), `shroud_rails_10-10`,
+`shroud_clip_10-10` and `shroud_foot_clip_10-10` (.step/.stl). Print all four in black, as exported,
+no supports. `plate_panel_shroud.3mf` has every part: the funnel, the rails, two clips and two foot
+clips (one spare of each clip).
 
 ![funnel at the top row](render_shroud_top.png)
 ![funnel at the bottom row](render_shroud_bottom.png)
 ![tab and clip on the ring](render_shroud_clip.png)
+![foot clip on the arena board](render_shroud_foot_clip.png)
 
 A funnel with one Qwiic / STEMMA QT sensor board inside, facing one panel. It slides on two rails
 that hang from the top ring, and stops in front of the top row, the bottom row or two heights in
@@ -124,28 +126,38 @@ example, to see whether a panel dims as the arena's load goes up).
   and 1.4 to 1.8 mm at the bottom stop. It does not touch the panels.
 - **Clip**: a C over the tab and under the ring's outside wall. It keeps the frame from tipping
   toward the panels and from sliding back inward.
+- **Foot clip**: holds the bottom of the frame. A post under the frame's bottom bar hangs into the
+  round hole of the arena board, 0.3 mm inside its edge, so the bottom cannot swing toward the panels.
+  The foot clip is pushed outward onto the board's edge, one pair of jaws each side of the post,
+  between the panel's two sockets, until its back bar is behind the post; the bottom then cannot
+  swing inward either. The post is free up and down in the clip, so the height of the arena board
+  does not matter. The jaws grip the board by friction only (about 2.6 N each on a 1.6 mm board).
 
 Fitting:
 
 1. Off the arena, press the funnel between the rails near the middle of their length (the rails
    spring apart over the V ribs, about 3 N each), then slide it to a stop.
 2. The mouth reaches under the ring's plate, so the assembly cannot come straight down. Lower it into
-   the arena about 2.5 mm inward of its place until the tab rests on the ring, then push it outward
+   the arena about 3 mm inward of its place until the tab rests on the ring, then push it outward
    until it stops against the ring's inner edge.
 3. Push the clip onto the ring from outside, between the two guide ribs, until its ridge drops into
    the groove in the tab.
+4. From inside the arena, push the foot clip outward onto the edge of the arena board's hole, its
+   two arms either side of the post, until it stops.
 
 To change row, take the assembly off and slide the funnel; at the two middle stops it can also be
 slid in place.
 
 Checked in the script, at every stop: no overlap of the funnel with the ring, the panel column, its
 two neighbours or the rails. For the top and bottom stops: the assembly clears everything while it
-is lowered and pushed outward, and cannot come straight down. The rails clear the ring, the panels
-and the arena board; the funnel cannot leave the rails inward, upward past the top stop or downward
+is lowered and pushed outward, and cannot come straight down. The rails clear the ring, the panels,
+the arena board and the sockets; the foot clip clears the rails and panels in place and while it is
+pushed on, and holds the post in both directions; the funnel cannot leave the rails inward, upward past the top stop or downward
 past the bottom stop; the clip goes on from outside without touching the ring and cannot lift; the
 plug passes the slot.
 
 Not checked or not known: how much light still gets in through the 1.0 to 1.8 mm gap at the mouth
 and through the cable slot (a strip of black felt on the mouth edge and tape over the slot would
 close them); how opaque the black filament is at 1.6 mm; the feel of the detents and of the V ribs
-in the grooves (0.2 mm clearance); the clip's hold; a printed part.
+in the grooves (0.2 mm clearance); the clip's hold; the foot clip's grip (it assumes a 1.6 mm board
+and needs 1.1 mm of free space under the board at the edge of the hole); a printed part.
