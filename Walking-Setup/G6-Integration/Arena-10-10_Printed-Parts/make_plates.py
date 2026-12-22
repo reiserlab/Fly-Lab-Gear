@@ -4,8 +4,9 @@
   plate_ring_and_bar.3mf   the top ring and the sensor cross-member
   plate_ring_v3.3mf        the top ring alone (the cross-member is unchanged)
   plate_test_coupon.3mf    a two-panel piece of the ring (one seam, four fingers)
+  plate_panel_shroud.3mf   the single-panel light shroud and two clips (one spare)
 
-Run after printed_top_10_10.py and sensor_bar_10_10.py:  python3 make_plates.py  (needs trimesh)
+Run after printed_top_10_10.py, sensor_bar_10_10.py and panel_shroud_10_10.py:  python3 make_plates.py  (needs trimesh)
 """
 import os
 import zipfile
@@ -15,7 +16,8 @@ import trimesh
 HERE = os.path.dirname(os.path.abspath(__file__))
 PLATES = {"plate_ring_and_bar": ["printed_top_10-10", "sensor_bar_10-10"],
           "plate_ring_v3": ["printed_top_10-10"],
-          "plate_test_coupon": ["test_coupon_10-10"]}
+          "plate_test_coupon": ["test_coupon_10-10"],
+          "plate_panel_shroud": ["panel_shroud_10-10", "shroud_clip_10-10", "shroud_clip_10-10"]}
 GAP, BED = 8.0, 256.0
 TYPES = ('<?xml version="1.0" encoding="UTF-8"?>\n'
          '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'

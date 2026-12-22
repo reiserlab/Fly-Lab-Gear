@@ -93,3 +93,40 @@ A two-rail bar across a diameter, panel centre to panel centre. The existing pan
     python3 make_plates.py
 
 Needs `cadquery`, `trimesh`, `matplotlib`.
+
+## Single-panel light shroud
+
+`panel_shroud_10_10.py` writes `panel_shroud_10-10` and `shroud_clip_10-10` (.step/.stl). Print both
+in black, as exported, no supports. `plate_panel_shroud.3mf` has the shroud and two clips (one spare).
+
+![shroud from inside the arena](render_shroud_inside.png)
+![clip on the outside of the ring](render_shroud_clip.png)
+![cut through the middle](render_shroud_cut.png)
+
+A funnel that hangs from the top ring over one panel of the top row, with one Qwiic / STEMMA QT
+sensor board inside, facing the panel. The other panels can then be switched on and off while the
+sensor reads this one (for example, to see whether a panel dims as the arena's load goes up).
+
+- **Sensor**: the board snaps onto four pegs on the inside of the back wall, the same seat as the
+  sensor wand. Its surface is about 29 mm in front of the LEDs, on the panel's centre line, 22.5 mm
+  below the panel top edge. The cable plugs into the board's upper connector through a slot in the
+  top wall. A 3.2 mm hole behind the board is for pushing it off the pegs.
+- **Mouth**: 41.4 x 42.0 mm inside, 1.0 mm (top edge) to 1.6 mm (bottom edge) in front of the LED
+  tops. It does not touch the panel. The two top corners step in around the ring's corner fingers
+  and hide 6.5 x 16.4 mm of the panel at each (three LED columns, seven rows).
+- **Fitting**: the mouth reaches under the ring's plate, so the shroud cannot come straight down.
+  Lower it into the arena about 4 mm inward of its place until the tab rests on the ring, push it
+  outward until it stops against the ring's inner edge, then push the clip onto the ring from
+  outside, between the two guide ribs, until its ridge drops into the groove in the tab.
+- **Clip**: a C over the tab and under the ring's outside wall. It keeps the shroud from tipping
+  toward the panel and from sliding back inward.
+
+Checked in the script: no overlap with the ring, this panel, the panel below or the two neighbours,
+seated, while it is lowered and while it is pushed outward; it cannot come straight down; the clip
+goes on from outside without touching the ring and cannot lift; the plug passes the slot. Clip jaw:
+about 6 N to push on, 0.74 % strain while the ridge passes.
+
+Not checked or not known: how much light still gets in through the 1.0 to 1.6 mm gap at the mouth
+and through the cable slot (a strip of black felt on the mouth edge and tape over the slot would
+close them); how opaque the black filament is at 1.6 mm; the clip's hold; a printed part. The shroud
+is for the top row only.
