@@ -1,0 +1,4 @@
+(fp_lib_table
+	(version 7)
+	(lib (name "optostim-driver") (type "KiCad") (uri "${KIPRJMOD}/../libraries/optostim-driver.pretty") (options "") (descr "Optostim driver footprints"))
+)
