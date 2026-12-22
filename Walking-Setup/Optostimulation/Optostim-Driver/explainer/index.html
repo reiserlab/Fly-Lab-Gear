@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Optostim driver board explainer</title>
+<meta name="claude:search" content="Explainer for a small electronics board that drives a 660 nm LED and a heater for a fly behavior arena from one USB-C charger, controlled by two BNC inputs. It shows a block diagram, how each channel works, the planned switches and printed enclosure, the findings of a design review, and the bench tests to run before ordering boards. A technical design document with diagrams and tables.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@500;600&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: one reading column of engineering notes; diagrams and tables may run wider than the text. */
+:root {
+  --paper: #f3f5f7;
+  --panel: #ffffff;
+  --ink: #18212b;
+  --ink-soft: #55616e;
+  --rule: #d3d9e0;
+  --led: #b3173a;
+  --heat: #a85f00;
+  --font-display: "IBM Plex Sans Condensed", "Arial Narrow", Arial, sans-serif;
+  --font-body: "IBM Plex Sans", "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #12171d; --panel: #1a2129; --ink: #e6ebf0; --ink-soft: #9aa6b3;
+    --rule: #323c47; --led: #ff6f8a; --heat: #f0a53a; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #12171d; --panel: #1a2129; --ink: #e6ebf0; --ink-soft: #9aa6b3;
+  --rule: #323c47; --led: #ff6f8a; --heat: #f0a53a; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--font-body); font-size: 16px; line-height: 1.6; }
+main { max-width: 920px; margin: 0 auto; padding: 40px 20px 72px; display: flex; flex-direction: column; gap: 44px; }
+header { display: flex; flex-direction: column; gap: 12px; border-bottom: 2px solid var(--ink); padding-bottom: 20px; }
+h1 { font-family: var(--font-display); font-weight: 600; font-size: 38px; line-height: 1.1; margin: 0; text-wrap: balance; }
+h2 { font-family: var(--font-display); font-weight: 600; font-size: 24px; line-height: 1.2; margin: 0 0 4px; text-wrap: balance; }
+h3 { font-size: 16px; font-weight: 600; margin: 0; }
+p { margin: 0; max-width: 68ch; }
+section { display: flex; flex-direction: column; gap: 14px; }
+.meta { font-family: var(--font-mono); font-size: 13px; color: var(--ink-soft); }
+.status { background: var(--panel); border: 1px solid var(--rule); border-left: 5px solid var(--ink); padding: 14px 18px; display: flex; flex-direction: column; gap: 6px; }
+.status strong { font-weight: 600; }
+.cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+.card { background: var(--panel); border: 1px solid var(--rule); padding: 16px 18px; display: flex; flex-direction: column; gap: 8px; }
+.card.led { border-top: 4px solid var(--led); }
+.card.heat { border-top: 4px solid var(--heat); }
+.card.pwr { border-top: 4px solid var(--ink); }
+.card p, .card li { font-size: 15px; }
+ul, ol { margin: 0; padding-left: 20px; max-width: 68ch; display: flex; flex-direction: column; gap: 6px; }
+figure { margin: 0; background: var(--panel); border: 1px solid var(--rule); padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+.scroll { overflow-x: auto; }
+figure svg { display: block; max-width: 100%; height: auto; min-width: 560px; }
+figure.narrow svg { min-width: 0; max-width: 560px; margin: 0 auto; }
+figcaption { font-size: 14px; color: var(--ink-soft); max-width: 78ch; }
+.tablewrap { overflow-x: auto; background: var(--panel); border: 1px solid var(--rule); }
+table { border-collapse: collapse; width: 100%; font-size: 15px; }
+th, td { text-align: left; vertical-align: top; padding: 10px 14px; border-bottom: 1px solid var(--rule); }
+th { font-family: var(--font-display); font-weight: 600; font-size: 14px; letter-spacing: 0.02em; color: var(--ink-soft); white-space: nowrap; }
+tr:last-child td { border-bottom: 0; }
+td.num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+code, .pn { font-family: var(--font-mono); font-size: 0.9em; }
+.pill { display: inline-block; font-family: var(--font-display); font-size: 13px; font-weight: 600; padding: 1px 9px; border-radius: 999px; white-space: nowrap; border: 1.5px solid var(--ink); }
+.pill.block { background: var(--ink); color: var(--paper); }
+.pill.sig { background: transparent; color: var(--ink); }
+.pill.minor { border-color: var(--rule); color: var(--ink-soft); }
+.who { font-size: 13px; color: var(--ink-soft); }
+.key { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 14px; color: var(--ink-soft); }
+.key span::before { content: ""; display: inline-block; width: 22px; height: 0; vertical-align: middle; margin-right: 7px; border-top: 2px solid var(--ink); }
+.key .new::before { border-top-style: dashed; }
+.key .kled::before { border-top-color: var(--led); }
+.key .kheat::before { border-top-color: var(--heat); }
+footer { font-size: 14px; color: var(--ink-soft); border-top: 1px solid var(--rule); padding-top: 16px; }
+@media (max-width: 480px) { h1 { font-size: 30px; } main { padding-top: 28px; } }
+</style>
+</head>
+<body>
+<main>
+
+<header>
+  <div class="meta">Fly-Lab-Gear · Walking-Setup / Optostimulation / Optostim-Driver</div>
+  <h1>Optostim LED and heater driver board</h1>
+  <p>One small board next to the G6 arena that runs a 660 nm stimulation LED and a heater from a single USB-C charger. The arena controls both through two BNC cables.</p>
+  <div class="meta">Board v4.2 draft · 46 × 53.5 mm · not fabricated, not bench tested · revised 2026-12-22</div>
+</header>
+
+<section class="status" aria-label="Status">
+  <div><span class="pill block">Not ready to order</span></div>
+  <p><strong>Two checks still come before the board order.</strong> The v4.2 revision (2026-12-22) puts the three switches and the review's circuit fixes on the board, and it passes KiCad's electrical and layout checks. The BNC footprint is now drawn for the Molex <span class="pn">0731000105</span> jack from its sales drawing. Still open: a dry fit of a real jack on a 1:1 print of the board; and the bench tests with a real BuckPuck, which decide whether the lockout and the new input stage behave as calculated.</p>
+</section>
+
+<section>
+  <h2>What the board does</h2>
+  <p>Power comes in on USB-C at 9 V. The LED channel sets the lamp current from a voltage or a pulse train on the first BNC. The heater channel switches the heater on and off from a pulse train on the second BNC. With a cable unplugged or at 0 V, that channel is off.</p>
+  <figure>
+    <div class="scroll">
+    <svg viewBox="0 0 860 330" role="img" aria-label="Block diagram: the LED input passes through an on/off switch and an input stage to the BuckPuck driver and the LED; the heater input passes through an on/off switch to a transistor and the heater; USB-C power passes through a new lockout and power switch to both.">
+      <defs>
+        <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker>
+        <marker id="ahl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#c8324f"/></marker>
+        <marker id="ahh" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#c9801a"/></marker>
+      </defs>
+      <g font-family="IBM Plex Sans, Arial, sans-serif" fill="currentColor" text-anchor="middle">
+        <g fill="none" stroke="#c8324f" stroke-width="1.6">
+          <rect x="20" y="30" width="130" height="50" rx="6"/>
+          <rect x="190" y="30" width="130" height="50" rx="6" stroke-dasharray="6 4"/>
+          <rect x="360" y="30" width="130" height="50" rx="6"/>
+          <rect x="540" y="30" width="140" height="50" rx="6"/>
+          <rect x="720" y="30" width="120" height="50" rx="6"/>
+          <path d="M150 55H188" marker-end="url(#ahl)"/>
+          <path d="M320 55H358" marker-end="url(#ahl)"/>
+          <path d="M490 55H538" marker-end="url(#ahl)"/>
+          <path d="M680 55H718" marker-end="url(#ahl)"/>
+        </g>
+        <g fill="none" stroke="currentColor" stroke-width="1.6">
+          <rect x="20" y="140" width="130" height="50" rx="6"/>
+          <rect x="190" y="140" width="130" height="50" rx="6"/>
+          <rect x="360" y="140" width="130" height="50" rx="6" stroke-dasharray="6 4"/>
+          <path d="M150 165H188" marker-end="url(#ah)"/>
+          <path d="M320 165H358" marker-end="url(#ah)"/>
+          <path d="M490 165H610"/>
+          <path d="M610 165V82" marker-end="url(#ah)"/>
+          <path d="M610 165V248" marker-end="url(#ah)"/>
+        </g>
+        <g fill="none" stroke="#c9801a" stroke-width="1.6">
+          <rect x="20" y="250" width="130" height="50" rx="6"/>
+          <rect x="190" y="250" width="130" height="50" rx="6" stroke-dasharray="6 4"/>
+          <rect x="360" y="250" width="130" height="50" rx="6"/>
+          <rect x="540" y="250" width="140" height="50" rx="6"/>
+          <rect x="720" y="250" width="120" height="50" rx="6"/>
+          <path d="M150 275H188" marker-end="url(#ahh)"/>
+          <path d="M320 275H358" marker-end="url(#ahh)"/>
+          <path d="M490 275H538" marker-end="url(#ahh)"/>
+          <path d="M680 275H718" marker-end="url(#ahh)"/>
+        </g>
+        <g font-size="12.5" font-weight="600">
+          <text x="85" y="51">LED in (BNC)</text><text x="255" y="51">LED on/off</text><text x="425" y="51">Input stage</text><text x="610" y="51">BuckPuck driver</text><text x="780" y="51">660 nm LED</text>
+          <text x="85" y="161">USB-C charger</text><text x="255" y="161">PD controller</text><text x="425" y="161">Power on/off</text>
+          <text x="85" y="271">Heater in (BNC)</text><text x="255" y="271">Heater on/off</text><text x="425" y="271">Gate drive</text><text x="610" y="271">Transistor switch</text><text x="780" y="271">Heater</text>
+        </g>
+        <g font-size="11" opacity="0.75">
+          <text x="85" y="68">analog or PWM</text><text x="255" y="68">slide switch</text><text x="425" y="68">inverts, off by default</text><text x="610" y="68">700 mA constant current</text><text x="780" y="68">on heat sink</text>
+          <text x="85" y="178">9 V, 2 A or more</text><text x="255" y="178">asks for 9 V</text><text x="425" y="178">with low-voltage lockout</text>
+          <text x="85" y="288">5 V PWM</text><text x="255" y="288">slide switch</text><text x="425" y="288">held low if unplugged</text><text x="610" y="288">switches the 9 V</text><text x="780" y="288">with thermal cutoff</text>
+          <text x="640" y="125">9 V</text><text x="640" y="215">9 V</text>
+        </g>
+      </g>
+    </svg>
+    </div>
+    <div class="key"><span class="kled">LED channel</span><span class="kheat">Heater channel</span><span>Power</span><span class="new">New in v4.2</span></div>
+    <figcaption>Signal and power paths. Each channel has its own input, its own on/off switch and its own load, and both share the 9 V supply. The dashed blocks are new in v4.2: the three switches and the low-voltage lockout.</figcaption>
+  </figure>
+</section>
+
+<section>
+  <h2>How each part works</h2>
+  <div class="cols">
+    <div class="card pwr">
+      <h3>Power</h3>
+      <p>A USB-C socket and a small controller chip (<span class="pn">CH224A</span>) ask the charger for 9 V. One resistor sets the voltage; a different value gives 12 V.</p>
+      <p>The heater draws about 0.9 A and the LED driver about 0.25 A, so a charger that supplies 9 V at 2 A or more has margin.</p>
+      <p>New in v4.2: a lockout connects the 9 V to the LED driver and the heater only when the Power switch is on and the supply is above about 7.6 V. It disconnects them below about 7.3 V, so a basic 5 V charger powers nothing.</p>
+    </div>
+    <div class="card led">
+      <h3>LED channel</h3>
+      <p>A BuckPuck <span class="pn">3021-D-E-700</span> module holds the LED at up to 700 mA. Its control pin works backwards: 0 V is full on and 5 V is off.</p>
+      <p>A small amplifier flips the arena signal so that a higher input means more light, and 0 V or an unplugged cable means off. The arena handles calibration.</p>
+      <p>In v4.2 the amplifier measures the input against the BNC shell, which now sits on supply ground.</p>
+    </div>
+    <div class="card heat">
+      <h3>Heater channel</h3>
+      <p>A transistor (<span class="pn">AO3400A</span>) connects the heater to ground while the input is high. A resistor holds it off when nothing is plugged in, and a diode absorbs the switch-off spike.</p>
+      <p>The heater is a 10 Ω ceramic ring: about 0.9 A and 8 W at 9 V. Temperature control lives in the arena firmware. A thermal cutoff in series with the heater is the backstop if the signal sticks high.</p>
+    </div>
+  </div>
+
+  <h3>LED input to light output (design values, to be measured)</h3>
+  <div class="tablewrap"><table>
+    <thead><tr><th>LED input</th><th>Light</th></tr></thead>
+    <tbody>
+      <tr><td class="num">Unplugged, or 0 V</td><td>Off</td></tr>
+      <tr><td class="num">About 0.8 V</td><td>Starts to light</td></tr>
+      <tr><td class="num">0.8 V to 3.4 V</td><td>Dims roughly in proportion</td></tr>
+      <tr><td class="num">3.4 V and above</td><td>Full current, 700 mA</td></tr>
+      <tr><td class="num">5 V pulses</td><td>On while high. Fine for pulses of a few milliseconds; accuracy at short pulses and low duty is not yet proven</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section>
+  <h2>Switches and enclosure</h2>
+  <p>v4.2 adds three small slide switches in a row on the board edge opposite the cables, so they come through the end wall of the box. The two channel switches give LED only, heater only, or both. Each switch carries only a small signal current. The "on" direction printed on the board comes from the switch drawing and has not been checked on a real part.</p>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Switch</th><th>Off position</th><th>On position</th></tr></thead>
+    <tbody>
+      <tr><td>Power</td><td>Lockout held off: LED driver and heater disconnected from the 9 V</td><td>Loads powered, once the supply is above the lockout voltage</td></tr>
+      <tr><td>LED</td><td>LED input held at 0 V, so the LED is off whatever the arena sends</td><td>LED follows the BNC input</td></tr>
+      <tr><td>Heater</td><td>Transistor held off</td><td>Heater follows the BNC input</td></tr>
+    </tbody>
+  </table></div>
+  <figure class="narrow">
+    <svg viewBox="0 0 680 740" role="img" aria-label="Enclosure mockup, top view and cable-end view: a box about 52 by 64 by 34 millimeters with two BNC inputs on one side, USB-C power and the LED and heater outputs on one end, and three slide switches on the opposite end.">
+      <g font-family="IBM Plex Sans, Arial, sans-serif" fill="currentColor" font-size="13">
+        <text x="105" y="56" text-anchor="middle">USB-C 9 V</text><text x="202" y="56" text-anchor="middle">LED out</text><text x="270" y="56" text-anchor="middle">Heater out</text>
+        <g fill="none" stroke-width="1.5">
+          <rect x="85" y="68" width="40" height="22" rx="4" stroke="currentColor"/>
+          <rect x="190" y="68" width="25" height="22" rx="4" stroke="#c8324f"/>
+          <rect x="250" y="68" width="40" height="22" rx="4" stroke="#c9801a"/>
+          <rect x="60" y="90" width="260" height="320" rx="8" stroke="currentColor"/>
+          <circle cx="76" cy="106" r="5" stroke="currentColor"/><circle cx="304" cy="106" r="5" stroke="currentColor"/><circle cx="76" cy="394" r="5" stroke="currentColor"/><circle cx="304" cy="394" r="5" stroke="currentColor"/>
+          <rect x="320" y="168" width="70" height="44" rx="4" stroke="#c9801a"/>
+          <rect x="320" y="278" width="70" height="44" rx="4" stroke="#c8324f"/>
+        </g>
+        <rect x="92" y="410" width="26" height="12" rx="3" fill="currentColor" opacity="0.6"/>
+        <rect x="150" y="410" width="26" height="12" rx="3" fill="#c9801a"/>
+        <rect x="208" y="410" width="26" height="12" rx="3" fill="#c8324f"/>
+        <text x="402" y="194">Heater PWM in (BNC)</text><text x="402" y="304">LED in (BNC)</text>
+        <text x="402" y="110" font-weight="600">Top view</text><text x="402" y="128" opacity="0.75">Switches on the end opposite the cables</text>
+        <text x="105" y="440" text-anchor="middle">Power</text><text x="163" y="440" text-anchor="middle">Heater</text><text x="221" y="440" text-anchor="middle">LED</text>
+        <text x="290" y="440" text-anchor="middle">52 mm</text><text x="8" y="255">64 mm</text>
+        <g transform="translate(0,50)">
+        <text x="402" y="470" font-weight="600">Cable-end view</text>
+        <g fill="none" stroke-width="1.5">
+          <rect x="60" y="460" width="260" height="170" rx="8" stroke="currentColor"/>
+          <rect x="140" y="472" width="40" height="105" rx="4" stroke="currentColor" stroke-dasharray="5 4"/>
+          <rect x="85" y="588" width="40" height="14" rx="3" stroke="currentColor"/>
+          <rect x="190" y="552" width="25" height="25" rx="3" stroke="#c8324f"/>
+          <rect x="250" y="537" width="40" height="40" rx="3" stroke="#c9801a"/>
+          <rect x="320" y="532" width="70" height="44" rx="4" stroke="currentColor"/>
+          <path d="M180 500L396 510M310 582L396 600" stroke="currentColor" stroke-width="0.8" stroke-dasharray="3 3"/>
+        </g>
+        <rect x="70" y="577" width="240" height="8" fill="currentColor" opacity="0.5"/>
+        <text x="402" y="514">BuckPuck, 21 mm tall, sets the height</text>
+        <text x="402" y="604">Board on standoffs, parts underneath</text>
+        <text x="8" y="550">34 mm</text>
+        </g>
+      </g>
+    </svg>
+    <figcaption>Mockup of a printed enclosure, about 52 × 64 × 34 mm, to scale from the v4.2 board (46 × 53.5 mm). BNC inputs leave one side, power and both outputs leave one end, and the three switches leave the other end. The BuckPuck stands 21 mm above the board and sets the box height. The Molex BNC jacks overhang the board edge by 13 mm, so they pass through the box wall.</figcaption>
+  </figure>
+</section>
+
+<section>
+  <h2>What the design review found</h2>
+  <p>Claude wrote an independent review first, then two Codex passes (a standard review and an adversarial one) read the schematic, board, parts lists and datasheets. Codex confirmed that all 71 pin connections and all 18 part placements of v4.1 are consistent across the files. The problems were in the design itself. The last column now says what v4.2 does about each; v4.2 itself has not been through Codex.</p>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Finding (on v4.1)</th><th>Level</th><th>Status in v4.2</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><strong>The LED is not guaranteed dark at low supply voltage.</strong> USB-C starts at 5 V and stays there with a basic charger or a failed negotiation. The current BuckPuck datasheet (Rev 3.1) says the driver needs 7 V; the 2005 copy in the repo says 5 V. Below 7 V its behavior is unspecified.<div class="who">Claude and both Codex passes. Rev 3.1 figures are from Codex's reading.</div></td>
+        <td><span class="pill sig">In v4.2, untested</span></td>
+        <td><strong>On the board.</strong> A lockout switches the 9 V to both loads: on above about 7.6 V, off below about 7.3 V, and off whenever the Power switch is off. The supply-ramp bench test must confirm no flash at switch-on.</td>
+      </tr>
+      <tr>
+        <td><strong>An unplugged LED cable leaves little margin.</strong> The input sits at 0.23 V, not 0 V, so the control pin reaches 4.77 V nominal and about 4.45 V worst case. The driver's worst-case off threshold is 4.41 V.<div class="who">Both Codex passes.</div></td>
+        <td><span class="pill sig">In v4.2, untested</span></td>
+        <td><strong>On the board.</strong> Two resistors go from 100 kΩ to 470 kΩ. An unplugged input now sits about 50 mV from zero, and the LED switch in its off position gives zero.</td>
+      </tr>
+      <tr>
+        <td><strong>The BNC shells connect to the wrong ground.</strong> They are tied to the LED's negative terminal, which is not the supply negative. A grounded charger, a PC USB port or a scope ground would join the two and bypass the driver's current sensing. The heater input is also referenced to the wrong point.<div class="who">Claude and both Codex passes.</div></td>
+        <td><span class="pill sig">In v4.2, untested</span></td>
+        <td><strong>On the board.</strong> Shells are on supply ground and the input stage is differential. The voltage between the two grounds still has to be measured on a real BuckPuck.</td>
+      </tr>
+      <tr>
+        <td><strong>The BNC jack on the order list does not fit the board.</strong> The Molex <span class="pn">0731000105</span> has 7.60 mm between mounting posts; the footprint on the board has 10.16 mm.<div class="who">Both Codex passes, from the Molex drawing.</div></td>
+        <td><span class="pill sig">In v4.2, untested</span></td>
+        <td><strong>New footprint on the board.</strong> It is drawn from Molex drawing SD-73100-0105 rev D: posts 7.60 mm apart and 4.60 mm from the board edge, center pin 7.80 mm behind them. It has not been checked against a real jack. Molex specifies the jack for a 2.4 mm board; on a 1.6 mm board the pins stand out further, which should be harmless.</td>
+      </tr>
+      <tr>
+        <td><strong>Heater overload could pulse the LED.</strong> If heater plus LED trips the charger and it retries, the driver restarts each time, in step with heating.<div class="who">Codex adversarial.</div></td>
+        <td><span class="pill sig">Significant</span></td>
+        <td>Unlikely with the 10 Ω heater (about 1.15 A total), and covered by the lockout. Confirm on the bench with a photodiode.</td>
+      </tr>
+      <tr>
+        <td><strong>Heater: settled.</strong> A resistive ceramic ring of about 10 Ω (24 V version), run at 9 V: about 0.9 A and 8 W. The review had assumed 5 Ω.<div class="who">Raised by both Codex passes; answered by Michael on 2026-12-22.</div></td>
+        <td><span class="pill minor">Minor</span></td>
+        <td>Measure the resistance cold and hot once, in case it changes with temperature.</td>
+      </tr>
+      <tr>
+        <td><strong>Swapped BNC cables.</strong> An analog level on the heater input could hold the transistor half on and overheat it.<div class="who">Codex adversarial.</div></td>
+        <td><span class="pill sig">Significant</span></td>
+        <td>Either add a threshold circuit on the heater input, or rely on labels and cable colors.</td>
+      </tr>
+      <tr>
+        <td><strong>Short pulses and low duty.</strong> The driver's minimum pulse is 50 µs and the amplifier adds 10 to 17 µs per edge.<div class="who">Claude and both Codex passes.</div></td>
+        <td><span class="pill sig">Significant</span></td>
+        <td>Measure the light pulse against the command at several duty cycles before relying on PWM dimming.</td>
+      </tr>
+      <tr>
+        <td><strong>Smaller items.</strong> More input capacitance near the driver (the maker recommends 220 µF for long supply leads); test points; a correct schematic symbol for the PD chip; break-before-make switches.<div class="who">Codex standard.</div></td>
+        <td><span class="pill minor">Minor</span></td>
+        <td>v4.2 adds six test points on the underside and a position for an optional 220 µF capacitor. The PD chip keeps its old schematic symbol; the wiring is correct.</td>
+      </tr>
+    </tbody>
+  </table></div>
+  <p>The adversarial pass also asked a wider question: whether the BuckPuck is the right driver at all, since it is on by default and has its own ground reference. For five boards a ready-made module still looks like the lower-risk path, provided the bench tests below pass. A driver chip that is off by default and shares the supply ground would be the alternative for a larger build.</p>
+</section>
+
+<section>
+  <h2>Bench tests before ordering boards</h2>
+  <p>These need the BuckPuck and LED now on order, a bench supply, a photodiode and an oscilloscope. A multimeter will miss brief flashes.</p>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Test</th><th>Pass when</th></tr></thead>
+    <tbody>
+      <tr><td>Ramp the supply from 0 to 9 V slowly and quickly, hold at 5 V, and interrupt it</td><td>No light with no input signal</td></tr>
+      <tr><td>Measure the voltage between the LED negative terminal and the supply negative, from 0 to 700 mA</td><td>Small and steady enough for the differential input to cancel</td></tr>
+      <tr><td>LED input open, grounded, and unplugged while running</td><td>LED stays dark, also while the heater is switching</td></tr>
+      <tr><td>Sweep the LED input from 0 to 5 V</td><td>Light output recorded against voltage, with onset and saturation points</td></tr>
+      <tr><td>PWM at 1, 5, 10, 50 and 95 percent duty</td><td>Measured light pulse width and delay are acceptable for the experiments</td></tr>
+      <tr><td>Print the board 1:1 on paper and place a Molex BNC jack on it</td><td>Both posts and the center pin meet their holes, and the body clears the board edge</td></tr>
+      <tr><td>Flip each switch with a meter on its pins</td><td>The slider position that closes the contact matches the "on" label on the board</td></tr>
+      <tr><td>Heater resistance, cold and hot; both loads on continuously</td><td>No charger resets, no hot parts, heater temperature safe</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section>
+  <h2>Estimated cost of finished boards</h2>
+  <p>A finished board should cost about $35 to $40 when five are ordered. This is an estimate from public price pages read on 2026-12-22, not a JLCPCB quote. Shipping and US import duty are the uncertain parts.</p>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Item</th><th>For 5 boards</th><th>Per board</th><th>Basis</th></tr></thead>
+    <tbody>
+      <tr><td>Bare boards, 2 layer</td><td>$2</td><td>$0.40</td><td>JLCPCB offer for 5 boards under 100 × 100 mm</td></tr>
+      <tr><td>Assembly fees</td><td>about $17</td><td>$3.30</td><td>Setup $8.18, stencil $1.53, two Extended parts at $3.07 each (USB-C jack, CH224A), about 90 solder joints per board</td></tr>
+      <tr><td>Surface-mount parts</td><td>about $7</td><td>$1.40</td><td>LCSC low-quantity prices; 13 of 15 part types are Basic</td></tr>
+      <tr><td>US import duty</td><td>about $9</td><td>$1.80</td><td>35 percent collected at checkout; the rate may have changed</td></tr>
+      <tr><td>Shipping</td><td>$9 to $45</td><td>$2 to $9</td><td>Not published by JLCPCB; range from forum reports</td></tr>
+      <tr><td><strong>JLCPCB subtotal</strong></td><td><strong>$45 to $80</strong></td><td><strong>$9 to $16</strong></td><td></td></tr>
+      <tr><td>Hand-soldered parts</td><td>$123</td><td>$24.67</td><td>BuckPuck $17.41, two BNC jacks $4.44, three switches $2.13, terminal block $0.59, LED header $0.10 (DigiKey and LEDSupply prices)</td></tr>
+      <tr><td><strong>Finished board</strong></td><td><strong>$170 to $205</strong></td><td><strong>$34 to $41</strong></td><td>Half of it is the BuckPuck</td></tr>
+    </tbody>
+  </table></div>
+  <p>Not in this estimate: the USB-C charger and cable, the printed enclosure, the optional capacitor C6, BNC cables, and sales tax. The lamp itself (LED, lens, holder, housing, nipple, LED cable) adds about $30 per rig. JLCPCB will also assemble only 2 of the 5 boards, which saves a few dollars in parts.</p>
+</section>
+
+<section>
+  <h2>Decisions needed</h2>
+  <ol>
+    <li>Does the LED need both analog and PWM control, or is PWM alone enough?</li>
+    <li>Should the heater input get a threshold circuit against swapped cables, or are labels enough?</li>
+  </ol>
+  <p>Settled on 2026-12-22: the board stays on USB-C at 9 V. The ball ring light now takes 5 V from the arena, so the rig no longer needs a 12 V supply.</p>
+</section>
+
+<section>
+  <h2>Files</h2>
+  <div class="tablewrap"><table>
+    <thead><tr><th>What</th><th>Where in Fly-Lab-Gear</th></tr></thead>
+    <tbody>
+      <tr><td>Board v4.2 draft (KiCad), renders, schematic PDF, JLCPCB files, generator scripts</td><td><code>Walking-Setup/Optostimulation/Optostim-Driver/Optostim-Driver-v4.2/</code></td></tr>
+      <tr><td>Board v4.1 draft, kept for reference</td><td><code>Walking-Setup/Optostimulation/Optostim-Driver/Optostim-Driver-v4-bnc/</code></td></tr>
+      <tr><td>Test order list for three lamp sets</td><td><code>Walking-Setup/Optostimulation/optostim_led_test_order_3_sets.csv</code></td></tr>
+      <tr><td>BNC footprint (Molex 0731000105)</td><td><code>Walking-Setup/Optostimulation/Optostim-Driver/libraries/optostim-driver.pretty/</code></td></tr>
+      <tr><td>Datasheets, with the Molex BNC drawing</td><td><code>Walking-Setup/Optostimulation/datasheets/</code></td></tr>
+      <tr><td>Review report and raw Codex outputs</td><td><code>.codex-review/report-20261222-optostim-v4.md</code></td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<footer>Nothing here has been built or measured. Values in the tables are design values from datasheets and calculation until the bench tests replace them.</footer>
+
+</main>
+</body>
+</html>
