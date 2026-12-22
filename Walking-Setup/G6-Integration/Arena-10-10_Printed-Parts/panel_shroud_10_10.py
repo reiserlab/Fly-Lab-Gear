@@ -199,12 +199,14 @@ def rails():
                 (sx(NUB_S), sg * (RIM_HALF + NUB_H - NUB_R), Z_C - n * STOP_PITCH))
             rail = rail.cut(d)
         r = r.union(rail)
-    r = tilt(r)
-    s_bar = RAIL_S1 - z_bar1 * math.tan(math.radians(TILT))                                   # back of the bar, tilted
-    r = r.union(top.box(-POST_HALF, POST_HALF, sx(s_bar), sx(POST_S0),
-                        ARENA_BOARD_Z - BOARD_PCB_T - POST_BELOW, z_bar1))                  # post into the board's hole
+    # the web block and the post share the rails' flat back (the bed, when printed), so they are
+    # added before the tilt; lean = how far the tilt moves a point at height z toward the centre
+    lean = lambda z: -z * math.tan(math.radians(TILT))
     s0 = S_PLATE_IN + WEB_CLEAR
-    r = r.union(top.box(-RAIL_U1, RAIL_U1, sx(RAIL_S1), sx(s0), Z_WEB0, Z_TAB1))             # web block
+    r = r.union(top.box(-RAIL_U1, RAIL_U1, sx(RAIL_S1), sx(s0), Z_WEB0, Z_TAB1 + 0.2))        # web block
+    z_post = ARENA_BOARD_Z - BOARD_PCB_T - POST_BELOW
+    r = r.union(top.box(-POST_HALF, POST_HALF, sx(RAIL_S1), sx(POST_S0 - lean(ARENA_BOARD_Z)), z_post, z_bar1))   # post
+    r = tilt(r)
     r = r.cut(top.box(-40, 40, sx(60), sx(-20), Z_TAB1, 20))
     r = r.union(top.box(-TAB_HALF, TAB_HALF, sx(s0 + 1), sx(S_WALL_OUT), Z_TAB0, Z_TAB1))    # tab
     r = r.cut(cq.Workplane("XZ").circle(RIDGE).extrude(2 * TAB_HALF + 2)                      # groove for the clip
@@ -347,11 +349,11 @@ if __name__ == "__main__":
     cq.exporters.export(ra, os.path.join(HERE, "shroud_rails_10-10.step"))
     cq.exporters.export(cl, os.path.join(HERE, "shroud_clip_10-10.step"))
     cq.exporters.export(fc, os.path.join(HERE, "shroud_foot_clip_10-10.step"))
-    p = fc.rotate((0, 0, 0), (0, 1, 0), 90)                      # back bar on the bed, jaws up
+    p = fc.rotate((0, 0, 0), (0, 1, 0), -90)                     # back bar on the bed, jaws up
     cq.exporters.export(p.translate((0, 0, -p.val().BoundingBox().zmin)), os.path.join(HERE, "shroud_foot_clip_10-10.stl"), **kw)
     p = fu.rotate((0, 0, 0), (0, 1, 0), -90)                     # back wall on the bed, mouth up
     cq.exporters.export(p.translate((0, 0, -p.val().BoundingBox().zmin)), os.path.join(HERE, "panel_shroud_10-10.stl"), **kw)
-    p = ra.rotate((sx(RAIL_S0), 0, 0), (sx(RAIL_S0), 1, 0), -TILT).rotate((0, 0, 0), (0, 1, 0), 90)   # rails flat on the bed
+    p = ra.rotate((sx(RAIL_S0), 0, 0), (sx(RAIL_S0), 1, 0), -TILT).rotate((0, 0, 0), (0, 1, 0), -90)   # rails flat on the bed
     cq.exporters.export(p.translate((0, 0, -p.val().BoundingBox().zmin)), os.path.join(HERE, "shroud_rails_10-10.stl"), **kw)
     p = cl.rotate((0, 0, 0), (1, 0, 0), 90)                      # on its side
     cq.exporters.export(p.translate((0, 0, -p.val().BoundingBox().zmin)), os.path.join(HERE, "shroud_clip_10-10.stl"), **kw)
