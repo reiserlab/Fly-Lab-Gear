@@ -6,8 +6,10 @@
   plate_test_coupon.3mf    a two-panel piece of the ring (one seam, four fingers)
   plate_panel_shroud.3mf   the single-panel light shroud: funnel, rails, two clips and two foot clips
                            (one spare of each clip)
+  plate_panel_scanner.3mf  the servo scanner: bar, rotor, head, lid, axle, pinion
+  plate_scanner_coupon.3mf servo window and spline bores, to print first
 
-Run after printed_top_10_10.py, sensor_bar_10_10.py and panel_shroud_10_10.py:  python3 make_plates.py  (needs trimesh)
+Run after printed_top_10_10.py, sensor_bar_10_10.py, panel_shroud_10_10.py and panel_scanner_10_10.py:  python3 make_plates.py  (needs trimesh)
 """
 import os
 import zipfile
@@ -19,7 +21,10 @@ PLATES = {"plate_ring_and_bar": ["printed_top_10-10", "sensor_bar_10-10"],
           "plate_ring_v3": ["printed_top_10-10"],
           "plate_test_coupon": ["test_coupon_10-10"],
           "plate_panel_shroud": ["panel_shroud_10-10", "shroud_rails_10-10", "shroud_clip_10-10", "shroud_clip_10-10",
-                                 "shroud_foot_clip_10-10", "shroud_foot_clip_10-10"]}
+                                 "shroud_foot_clip_10-10", "shroud_foot_clip_10-10"],
+          "plate_panel_scanner": ["scanner_bar_10-10", "scanner_rotor", "scanner_head", "scanner_lid", "scanner_axle",
+                                  "scanner_pinion"],
+          "plate_scanner_coupon": ["scanner_coupon"]}
 GAP, BED = 8.0, 256.0
 TYPES = ('<?xml version="1.0" encoding="UTF-8"?>\n'
          '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'

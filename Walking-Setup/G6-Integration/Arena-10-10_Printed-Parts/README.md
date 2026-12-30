@@ -3,7 +3,7 @@
 A loose top ring for the closed ten-panel cylinder, and a cross-member that carries the
 light-sensor holder from the [10-14 set](../Arena-10-14_Printed-Parts). Printed so far: the
 two-panel test piece of ring v1, the full ring v1 (could not be pushed on) and the cross-member.
-The current ring (v3) has not been printed.
+The current ring (v3) is printed in PETG and holds well.
 
 ![overview](render_overview.png)
 
@@ -25,7 +25,7 @@ at once therefore has to be loose and has to steer the panels as it goes on.
 | 10-14 | close fit on every face | hard to put on; connector pins bent |
 | v1 | loose lip in front, 20 spring blades on the receptacle backs | printed; about 110 N to push on, never seated |
 | v2 | softer blades, staggered | not printed; dropped |
-| v3, current | loose cap, two guide fingers at every seam in front, rigid ramps behind | not printed |
+| v3, current | loose cap, two guide fingers at every seam in front, rigid ramps behind | printed in PETG, holds well |
 
 ![sections](section.png)
 
@@ -161,3 +161,93 @@ and through the cable slot (a strip of black felt on the mouth edge and tape ove
 close them); how opaque the black filament is at 1.6 mm; the feel of the detents and of the V ribs
 in the grooves (0.2 mm clearance); the clip's hold; the foot clip's grip (it assumes a 1.6 mm board
 and needs 1.1 mm of free space under the board at the edge of the hole); a printed part.
+
+## Servo panel scanner
+
+`panel_scanner_10_10.py` writes six parts and a fit coupon (.step/.stl). Two 9 g micro servos point one
+Qwiic / STEMMA QT light sensor at each of the 20 panels in turn. **Not printed yet.**
+
+![scanner on the arena, top row](render_scanner_top.png)
+![from behind the head, bottom row](render_scanner_bottom.png)
+![section through the head and the axle](render_scanner_section.png)
+
+| Part | File | Job |
+|---|---|---|
+| Bar | `scanner_bar_10-10` | snaps across the top ring (same legs as the cross-member); holds the pan servo |
+| Axle | `scanner_axle` | hollow; drops in from above, its flange rests on the bar and carries the rotor; the cables leave through it |
+| Pinion | `scanner_pinion` | 20 teeth, pressed on the pan servo |
+| Rotor | `scanner_rotor` | 44-tooth gear and the yoke for the head |
+| Head | `scanner_head` | sensor box and square horn, turned directly by the tilt servo |
+| Lid | `scanner_lid` | back of the head; the sensor board snaps onto its four pegs |
+
+- **Pan** is geared 2.2 : 1, because a 180 degree servo cannot reach ten columns directly. The ten
+  columns (324 degrees) take 147 degrees of servo travel.
+- **Tilt instead of lift.** The sensor surface sits where the pan and tilt axes cross: on the arena axis,
+  45 mm below the panel top edge, where the fly would be. All columns are at the same distance, the
+  border between the rows is at 0 degrees, and one row is +/-16.6 degrees from it. A rack would view
+  each panel squarely, but needs 45 mm of guided travel and a moving servo.
+- **View.** Baffles in the horn limit the view to one panel: about 87 % of its width and 80 % of its
+  height at perfect aim. The calculated direct light from beyond the panel is 0 up to 2 degrees of
+  pointing error, 0.2 % at 3 degrees of pan and 0.9 % at 3 degrees of tilt. Light that bounces off
+  other surfaces is not included.
+
+### Print
+
+Print `plate_scanner_coupon.3mf` first. **The servo dimensions in the script are nominal, not taken from a
+drawing or a measured servo.** The coupon has the servo window with its two screw holes and four spline
+bores (4.65, 4.75, 4.85, 4.95 mm, marked with 1 to 4 dots). Set `SPLINE_BORE` to the one that presses on
+firmly (now 4.75). Also measure, on the servo, from the output side of the mounting tabs: to the top of
+the case (4.3 assumed), of the round boss (8.3) and of the spline (11.5).
+
+`plate_panel_scanner.3mf` has all six parts in print orientation. No supports; the only flat
+overhangs are short bridges (up to 13 mm, over the servo window). Print the head and the lid in black.
+
+Also needed: two MG90S or SG90 servos with their small screws, four M3 x 8 screws, a PCA9685 servo
+board (the web tools already drive one over Qwiic) with its own 5 V supply, a Qwiic cable of 200 mm or more.
+
+### Assemble
+
+1. Screw the pan servo to the bar from above, shaft down, shaft end toward the centre. Set it to 1500 us
+   and press the pinion on from below.
+2. Drop the axle through the bar. Push the rotor up onto it from below (flat to flat), with the yoke
+   pointing square to the bar, give or take half a column, so that the middle of the range faces a seam.
+   Fix it with an M3 x 8 through the collar.
+3. Snap the sensor board onto the lid, plug in the cable, and close the head with two M3 x 8.
+4. Hold the head between the arms and put an M3 x 8 through the plain arm; leave it just loose enough to
+   turn. Set the tilt servo to 1500 us, hold the head level, push the servo in from outside until its
+   spline is in the head, and screw it to the arm.
+5. Feed the servo lead, then the sensor cable, up through the axle. Leave a slack loop above it: the
+   rotor turns +/-162 degrees and must not go round further.
+6. Lower the assembly into the ring and press the two legs down.
+
+### Positions
+
+Nominal pulse widths, for 1900 us per 180 degrees. Each servo differs, so calibrate: light one panel, step the servo
+until the reading peaks, and note the pulse. Always approach from the same side; this removes the
+play in the servo and the gears.
+
+| Column in the range | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Pan, us | 723 | 895 | 1068 | 1241 | 1414 | 1586 | 1759 | 1932 | 2105 | 2277 |
+
+Tilt: 1500 +/- 175 us. Keep it within 1270 to 1730 us: past about 25 degrees up, the horn meets the pinion.
+At 50 Hz the PCA9685 steps by 4.9 us, which is 1.0 degree of pan and 0.5 degree of tilt.
+
+Rig file entry for the Studio (its default range of 1000 to 2000 us does not reach all the columns):
+
+    - name: scanner
+      kind: pca9685
+      address: 0x40
+      config: {freq_hz: 50}
+      channels:
+        pan: {channel: 0, min_us: 700, max_us: 2300}
+        tilt: {channel: 1, min_us: 1270, max_us: 1730}
+
+### Checked in the script
+
+No overlap between bar, axle, rotor, pinion, servos, ring and head; gears over one tooth of travel; yoke and
+tilt servo under the pan servo and pinion every 30 degrees of pan; head from -30 to +22 degrees of
+tilt. The largest radius of the head is 58.0 mm; the ring's corner fingers start at 64.8 mm and the LEDs at 68.6 mm.
+
+Not checked: real servo dimensions and travel, the press fits, the play of a printed gear pair, how
+freely the cable follows, and reflected light. The sensor chip is assumed to be at the centre of its board.
