@@ -48,3 +48,8 @@ Near-infrared illumination of the sphere for optical tracking is provided by our
 ---
 
 The base setup these parts extend is documented under [Inexpensive Treadmill Assembly]({{site.baseurl}}/walking/inexpensive-treadmill). For the arena itself, see the [G6 modular LED display project](https://reiserlab.github.io/Modular-LED-Display/G6/){:target="_blank"}.
+
+## [Printed Parts for the 10-14 Arena]({{site.baseurl}}/g6/arena-10-14-printed-parts)
+
+[![Top ring and sensor holder on the 10-14 arena]({{site.baseurl}}/assets/img/G6-Arena-Integration/Arena-10-14-Printed-Parts/Arena-10-14-Printed-Parts.png){:.ifr}]({{site.baseurl}}/g6/arena-10-14-printed-parts)
+FDM-printed top ring, light-sensor holder and Qwiic board clips for the 10-of-14 arena, with their parametric CadQuery sources.
